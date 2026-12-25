@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIME // Workspace &amp; Construction Project Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'stone-bg': '#ECECE8',
+            ink: '#141414',
+            muted: '#5E5E62',
+            hairline: '#D5D5D0'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --stone-bg: #ECECE8;
+      --ink: #141414;
+      --muted: #5E5E62;
+      --hairline: #D5D5D0;
+      --header-h: 68px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--stone-bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--stone-bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle architectural stone noise overlay */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Engraved / letterpress stone-carved typography */
+    .engraved-heading {
+      color: #161616;
+      letter-spacing: -0.035em;
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.85),
+        0 -0.6px 0 rgba(20, 20, 20, 0.16);
+    }
+
+    .engraved-sub {
+      color: #4A4A4F;
+      text-shadow: 0 0.75px 0 rgba(255, 255, 255, 0.78);
+    }
+
+    /* Deeply carved, clearly visible large architectural phase numeral (01-04) */
+    .engraved-ghost {
+      color: #CFCFC8;
+      letter-spacing: -0.05em;
+      user-select: none;
+      line-height: 0.84;
+      text-shadow:
+        -1px -1.5px 1px rgba(20, 20, 20, 0.24),
+        1.5px 2px 1px rgba(255, 255, 255, 0.94);
+    }
+
+    .no-engrave,
+    .no-engrave * {
+      text-shadow: none !important;
+    }
+
+    .recessed-t {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* SPA Page Views */
+    .page-view {
+      display: none;
+    }
+    .page-view.active {
+      display: block;
+      animation: fadeInView 0.35s ease;
+    }
+    @keyframes fadeInView {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Fullscreen Hidden Menu Overlay */
+    #menu-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s ease;
+    }
+    #menu-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Menu Hamburger to X Animation */
+    #menu-btn .line-top,
+    #menu-btn .line-bot {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center;
+    }
+    #menu-btn.is-open .line-top {
+      transform: translateY(3.75px) rotate(45deg);
+    }
+    #menu-btn.is-open .line-bot {
+      transform: translateY(-3.75px) rotate(-45deg);
+    }
+
+    /* Full-Screen Frameless Centered White Clock Aperture (Responsive Mobile / Tablet / PC) */
+    #clock-aperture {
+      width: min(70vw, 42svh, 330px);
+      height: min(70vw, 42svh, 330px);
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+      #clock-aperture {
+        width: min(62vw, 48svh, 500px);
+        height: min(62vw, 48svh, 500px);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #clock-aperture {
+        width: min(72vh, 40vw, 600px);
+        height: min(72vh, 40vw, 600px);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      #clock-aperture {
+        width: min(76vh, 43vw, 680px);
+        height: min(76vh, 43vw, 680px);
+      }
+    }
+
+    #clock-svg-layer {
+      filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Seamless, invisible crossfade video slides inside the circular clock */
+    .clock-phase-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.26s ease;
+      will-change: opacity;
+    }
+
+    .clock-phase-slide.is-prev {
+      opacity: 1;
+      z-index: 2;
+    }
+
+    .clock-phase-slide.is-active {
+      opacity: 1;
+      z-index: 3;
+    }
+
+    /* Phase editorial wings smooth fade */
+    .phase-card-transition {
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .phase-card-transition.is-switching {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    /* Drawer */
+    #project-drawer-backdrop {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #project-drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    #project-drawer {
+      transform: translateX(100%);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #project-drawer.open {
+      transform: translateX(0);
+    }
+
+    /* Lightbox */
+    #lightbox {
+      display: none;
+      background-color: rgba(12, 12, 12, 0.95);
+    }
+    #lightbox.open {
+      display: flex;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #ECECE8; }
+    ::-webkit-scrollbar-thumb { background: #C2C2BC; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8E8E88; }
+  </style>
+</head>
+<body class="bg-stone-bg text-ink selection:bg-ink selection:text-stone-bg">
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- FIXED HEADER (68px, z-[60] so it always stays above the menu overlay) -->
+  <header class="fixed top-0 left-0 right-0 h-[68px] z-[60] bg-stone-bg/92 backdrop-blur-md border-b border-hairline flex items-center justify-between px-4 sm:px-8 lg:px-12">
+    <button type="button" data-route="home" class="flex items-center cursor-pointer focus:outline-none" aria-label="TIME Home">
+      <img
+        src="https://static.wixstatic.com/media/b4369b_16202b52a91c451191988d9010b0c881~mv2.png"
+        alt="TIME"
+        class="h-7 sm:h-8 w-auto object-contain"
+        onerror="this.onerror=null; this.style.display='none'; document.getElementById('logo-fallback-svg').style.display='block';"
+      />
+      <svg id="logo-fallback-svg" style="display:none;" width="74" height="32" viewBox="0 0 74 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TIME">
+        <rect x="0.5" y="0.5" width="73" height="31" fill="#0E0E0E" stroke="#0E0E0E"/>
+        <rect x="4" y="4" width="66" height="24" stroke="#FFFFFF" stroke-width="1.2"/>
+        <text x="37" y="21" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="500" letter-spacing="0.22em">TIME</text>
+      </svg>
+    </button>
+
+    <div class="flex items-center gap-4 sm:gap-6">
+      <button id="lang-toggle" type="button" class="font-mono text-[11px] tracking-[0.18em] uppercase px-2.5 py-1.5 rounded-md border border-hairline text-ink hover:bg-ink hover:text-stone-bg transition-colors cursor-pointer no-engrave">
+        EN / TR
+      </button>
+      <button id="menu-btn" type="button" class="flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] uppercase text-ink cursor-pointer py-2 px-1" aria-expanded="false" aria-controls="menu-overlay">
+        <span id="menu-btn-label" class="hidden sm:inline">MENU</span>
+        <span class="flex flex-col justify-center gap-[6px] w-7 h-5">
+          <span class="line-top block w-full h-[1.5px] bg-ink"></span>
+          <span class="line-bot block w-full h-[1.5px] bg-ink"></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FULLSCREEN HIDDEN MENU OVERLAY (z-50) -->
+  <nav id="menu-overlay" class="fixed inset-0 z-50 bg-stone-bg/98 backdrop-blur-xl pt-[88px] pb-8 px-6 sm:px-12 lg:px-20 flex flex-col justify-between overflow-y-auto" aria-label="Primary Navigation">
+    <div class="max-w-5xl w-full mx-auto my-auto py-4">
+      <div class="font-mono text-[10px] tracking-[0.26em] uppercase text-muted mb-6" data-i18n="menu.index">
+        Navigation Index
+      </div>
+      <ul class="divide-y divide-hairline border-y border-hairline">
+        <li>
+          <button type="button" data-route="home" class="w-full py-4 sm:py-5 flex items-baseline justify-between group cursor-pointer text-left">
+            <span class="flex items-baseline gap-4 sm:gap-5">
+              <span class="font-mono text-xs text-muted tabular">01</span>
+              <span class="text-3xl sm:text-5xl lg:text-6xl font-light engraved-heading group-hover:translate-x-2 transition-transform" data-i18n="nav.home">Home</span>
+            </span>
+            <span class="font-mono text-xs text-muted group-hover:text-ink transition-colors">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-route="who-we-are" class="w-full py-4 sm:py-5 flex items-baseline justify-between group cursor-pointer text-left">
+            <span class="flex items-baseline gap-4 sm:gap-5">
+              <span class="font-mono text-xs text-muted tabular">02</span>
+              <span class="text-3xl sm:text-5xl lg:text-6xl font-light engraved-heading group-hover:translate-x-2 transition-transform" data-i18n="nav.who">Who We Are</span>
+            </span>
+            <span class="font-mono text-xs text-muted group-hover:text-ink transition-colors">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-route="what-we-do" class="w-full py-4 sm:py-5 flex items-baseline justify-between group cursor-pointer text-left">
+            <span class="flex items-baseline gap-4 sm:gap-5">
+              <span class="font-mono text-xs text-muted tabular">03</span>
+              <span class="text-3xl sm:text-5xl lg:text-6xl font-light engraved-heading group-hover:translate-x-2 transition-transform" data-i18n="nav.what">What We Do</span>
+            </span>
+            <span class="font-mono text-xs text-muted group-hover:text-ink transition-colors">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-route="projects" class="w-full py-4 sm:py-5 flex items-baseline justify-between group cursor-pointer text-left">
+            <span class="flex items-baseline gap-4 sm:gap-5">
+              <span class="font-mono text-xs text-muted tabular">04</span>
+              <span class="text-3xl sm:text-5xl lg:text-6xl font-light engraved-heading group-hover:translate-x-2 transition-transform"><span data-i18n="nav.projects">Projects</span> <span class="text-base sm:text-xl font-mono text-muted ml-1">(36)</span></span>
+            </span>
+            <span class="font-mono text-xs text-muted group-hover:text-ink transition-colors">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-route="clients" class="w-full py-4 sm:py-5 flex items-baseline justify-between group cursor-pointer text-left">
+            <span class="flex items-baseline gap-4 sm:gap-5">
+              <span class="font-mono text-xs text-muted tabular">05</span>
+              <span class="text-3xl sm:text-5xl lg:text-6xl font-light engraved-heading group-hover:translate-x-2 transition-transform" data-i18n="nav.clients">Clients</span>
+            </span>
+            <span class="font-mono text-xs text-muted group-hover:text-ink transition-colors">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-route="desk-in" class="w-full py-4 sm:py-5 flex items-baseline justify-between group cursor-pointer text-left">
+            <span class="flex items-baseline gap-4 sm:gap-5">
+              <span class="font-mono text-xs text-muted tabular">06</span>
+              <span class="text-3xl sm:text-5xl lg:text-6xl font-light engraved-heading group-hover:translate-x-2 transition-transform">desk-in</span>
+            </span>
+            <span class="font-mono text-xs text-muted group-hover:text-ink transition-colors">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-route="contact" class="w-full py-4 sm:py-5 flex items-baseline justify-between group cursor-pointer text-left">
+            <span class="flex items-baseline gap-4 sm:gap-5">
+              <span class="font-mono text-xs text-muted tabular">07</span>
+              <span class="text-3xl sm:text-5xl lg:text-6xl font-light engraved-heading group-hover:translate-x-2 transition-transform" data-i18n="nav.contact">Contact</span>
+            </span>
+            <span class="font-mono text-xs text-muted group-hover:text-ink transition-colors">→</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="max-w-5xl w-full mx-auto pt-6 recessed-t flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-[11px] text-muted">
+      <div>Levent Loft, Büyükdere Street No:201 Flat 21, Şişli, İstanbul 34394</div>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="tel:+902122640110" class="hover:text-ink transition-colors">+90 212 264 01 10</a>
+        <a href="mailto:info@time-ist.com" class="hover:text-ink transition-colors">info@time-ist.com</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="relative z-10 pt-[68px]">
+
+    <!-- ==================== 01. HOME VIEW ==================== -->
+    <section class="page-view active" data-view="home">
+      <!-- Sticky Scroll Stage (Responsive scroll track for smooth 4-video roller scrubbing) -->
+      <div id="home-scroll-track" class="relative h-[440vh] md:h-[480vh] lg:h-[520vh]">
+        <div class="sticky top-[68px] h-[calc(100svh-68px)] w-full overflow-hidden flex flex-col justify-between lg:flex-row lg:items-center lg:justify-center px-5 sm:px-8 lg:px-14 py-5 sm:py-7 lg:py-0">
+          <!-- Autonomous Architectural Canvas -->
+          <canvas id="blueprint-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+          <!-- Clearly Visible Deeply Carved Architectural Phase Numeral (bottom-left on PC) -->
+          <div id="stage-ghost-num" class="hidden lg:block absolute left-10 xl:left-14 bottom-4 font-mono font-medium text-[11vw] xl:text-[12vw] engraved-ghost pointer-events-none z-[4] tabular">
+            01
+          </div>
+
+          <!-- CENTER: FULL-SCREEN FRAMELESS WHITE CLOCK WITH 4 EMBEDDED VIDEOS -->
+          <div class="order-2 lg:order-none lg:absolute lg:inset-0 flex items-center justify-center pointer-events-none z-[1] my-auto lg:my-0 no-engrave">
+            <div id="clock-aperture" class="relative rounded-full overflow-hidden flex items-center justify-center shadow-[0_24px_70px_rgba(20,20,20,0.14)] lg:shadow-[0_32px_90px_rgba(20,20,20,0.14)] ring-1 ring-ink/10">
+              <!-- 4 Seamless Embedded Video Slides -->
+              <div id="clock-slides-layer" class="absolute inset-0 bg-[#181818]">
+                <div class="clock-phase-slide is-active" data-slide="0">
+                  <video id="clock-video-0" class="relative z-[1] w-full h-full object-cover" autoplay muted playsinline preload="auto">
+                    <source src="/Videos/1.mp4" type="video/mp4" />
+                  </video>
+                  <div class="absolute inset-0 z-[2] bg-black/22"></div>
+                </div>
+                <div class="clock-phase-slide" data-slide="1">
+                  <video id="clock-video-1" class="relative z-[1] w-full h-full object-cover" muted playsinline preload="auto">
+                    <source src="/Videos/2.mp4" type="video/mp4" />
+                  </video>
+                  <div class="absolute inset-0 z-[2] bg-black/22"></div>
+                </div>
+                <div class="clock-phase-slide" data-slide="2">
+                  <video id="clock-video-2" class="relative z-[1] w-full h-full object-cover" muted playsinline preload="auto">
+                    <source src="/Videos/3.mp4" type="video/mp4" />
+                  </video>
+                  <div class="absolute inset-0 z-[2] bg-black/22"></div>
+                </div>
+                <div class="clock-phase-slide" data-slide="3">
+                  <video id="clock-video-3" class="relative z-[1] w-full h-full object-cover" muted playsinline preload="auto">
+                    <source src="/Videos/4.mp4" type="video/mp4" />
+                  </video>
+                  <div class="absolute inset-0 z-[2] bg-black/22"></div>
+                </div>
+              </div>
+
+              <!-- PURE WHITE FRAMELESS 60-TICK CLOCK DIAL & HANDS -->
+              <svg id="clock-svg-layer" class="relative z-20 w-full h-full pointer-events-none" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                <g id="clock-ticks"></g>
+                <!-- Hour Hand -->
+                <line id="clock-hour" x1="200" y1="200" x2="200" y2="112" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+                <!-- Minute Hand -->
+                <line id="clock-minute" x1="200" y1="200" x2="200" y2="66" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+                <!-- Second Hand -->
+                <line id="clock-second" x1="200" y1="224" x2="200" y2="54" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity="0.9" />
+                <!-- Center Pin -->
+                <circle cx="200" cy="200" r="4" fill="#FFFFFF" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Soft side feathering on PC so enlarged engraved typography stays crisp beside centered clock -->
+          <div class="hidden lg:block absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-stone-bg via-stone-bg/80 to-transparent pointer-events-none z-[2]"></div>
+          <div class="hidden lg:block absolute inset-y-0 right-0 w-[30%] bg-gradient-to-l from-stone-bg via-stone-bg/80 to-transparent pointer-events-none z-[2]"></div>
+
+          <!-- TOP / LEFT EDITORIAL WING: Enlarged Frameless Engraved Typography on Stone -->
+          <div class="order-1 lg:order-none relative z-10 w-full lg:w-auto lg:max-w-[1440px] lg:mx-auto lg:grid lg:grid-cols-12 lg:items-center lg:gap-6 xl:gap-8 lg:h-full pointer-events-none">
+            <div class="lg:col-span-4 lg:pr-4 pointer-events-auto">
+              <div id="stage-left-card" class="phase-card-transition space-y-2.5 sm:space-y-3.5 lg:space-y-4">
+                <div class="flex items-center justify-between lg:hidden">
+                  <span id="stage-mobile-num" class="font-mono text-xs tracking-[0.22em] uppercase text-muted tabular">01 / 04</span>
+                  <div class="flex items-center gap-3">
+                    <button type="button" data-phase-jump="0" class="phase-ind-mob font-mono text-[11px] tabular text-ink font-medium border-b-2 border-ink pb-0.5 cursor-pointer">01</button>
+                    <button type="button" data-phase-jump="1" class="phase-ind-mob font-mono text-[11px] tabular text-muted border-b border-transparent pb-0.5 cursor-pointer">02</button>
+                    <button type="button" data-phase-jump="2" class="phase-ind-mob font-mono text-[11px] tabular text-muted border-b border-transparent pb-0.5 cursor-pointer">03</button>
+                    <button type="button" data-phase-jump="3" class="phase-ind-mob font-mono text-[11px] tabular text-muted border-b border-transparent pb-0.5 cursor-pointer">04</button>
+                  </div>
+                </div>
+                <h1 id="stage-phase-title" class="text-[2.35rem] sm:text-[3.35rem] md:text-[3.85rem] lg:text-[3.6rem] xl:text-[4.5rem] 2xl:text-[5rem] font-normal leading-[0.95] tracking-[-0.035em] engraved-heading">
+                  Project Management
+                </h1>
+                <div class="w-12 h-[1px] bg-ink/45"></div>
+                <p id="stage-phase-subtitle" class="font-mono text-[10.5px] sm:text-xs tracking-[0.16em] uppercase engraved-sub leading-relaxed max-w-xs">
+                  Transforming Workplace · Delivering Excellence
+                </p>
+              </div>
+            </div>
+
+            <!-- CENTER SPACER (PC) -->
+            <div class="hidden lg:block lg:col-span-4"></div>
+
+            <!-- RIGHT EDITORIAL WING (PC ONLY; Mobile/Tablet uses dedicated bottom band below clock) -->
+            <div class="hidden lg:flex lg:col-span-4 lg:pl-6 pr-12 xl:pr-14 flex-col justify-center pointer-events-auto">
+              <div id="stage-right-card" class="phase-card-transition max-w-[300px] ml-auto space-y-5">
+                <p id="stage-phase-desc" class="text-[14px] xl:text-[15px] leading-[1.7] engraved-sub">
+                  We manage planning, new building, organization, relocation, control and coordination processes in office change projects.
+                </p>
+                <ul id="stage-phase-bullets" class="space-y-2 pt-4 border-t border-hairline font-mono text-[11px] tracking-[0.06em] engraved-sub"></ul>
+                <button id="stage-phase-cta" type="button" data-route="what-we-do" class="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.22em] uppercase text-ink border-b border-ink pb-1 hover:opacity-60 transition-opacity cursor-pointer">
+                  <span data-i18n="btn.more">More Info</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOBILE & TABLET BOTTOM BAND (Zero overlap with clock) -->
+          <div class="order-3 lg:hidden relative z-10 w-full pt-2 border-t border-hairline/70 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 pointer-events-auto">
+            <p id="stage-phase-desc-mobile" class="text-xs sm:text-sm leading-relaxed engraved-sub max-w-md">
+              We manage planning, new building, organization, relocation, control and coordination processes in office change projects.
+            </p>
+            <div class="flex items-center justify-between md:justify-end gap-4 shrink-0">
+              <button id="stage-phase-cta-mobile" type="button" data-route="what-we-do" class="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-ink border-b border-ink pb-0.5 hover:opacity-60 transition-opacity cursor-pointer">
+                <span data-i18n="btn.more">More Info</span>
+                <span>→</span>
+              </button>
+              <span class="font-mono text-[10px] tracking-[0.22em] uppercase engraved-sub flex items-center gap-1.5">
+                <span data-i18n="home.scroll">Scroll to Advance</span>
+                <span>↓</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- RIGHT EDGE: Minimal Architectural Phase Index (01–04, PC only) -->
+          <div class="hidden lg:flex absolute right-6 xl:right-8 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
+            <button type="button" data-phase-jump="0" class="phase-ind-btn font-mono text-[11px] tabular text-ink font-medium border-r-2 border-ink pr-2.5 py-0.5 transition-all cursor-pointer">01</button>
+            <button type="button" data-phase-jump="1" class="phase-ind-btn font-mono text-[11px] tabular text-muted hover:text-ink border-r border-transparent pr-2.5 py-0.5 transition-all cursor-pointer">02</button>
+            <button type="button" data-phase-jump="2" class="phase-ind-btn font-mono text-[11px] tabular text-muted hover:text-ink border-r border-transparent pr-2.5 py-0.5 transition-all cursor-pointer">03</button>
+            <button type="button" data-phase-jump="3" class="phase-ind-btn font-mono text-[11px] tabular text-muted hover:text-ink border-r border-transparent pr-2.5 py-0.5 transition-all cursor-pointer">04</button>
+          </div>
+
+          <!-- Subtle bottom scroll cue (PC only) -->
+          <div class="hidden lg:flex absolute bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none font-mono text-[10px] tracking-[0.26em] uppercase engraved-sub items-center gap-2">
+            <span data-i18n="home.scroll">Scroll to Advance</span>
+            <span>↓</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHO WE ARE INTRO (Swiss Grid Editorial) -->
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-16 sm:py-24 lg:py-28 border-t border-hairline">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+          <div class="lg:col-span-4 space-y-3">
+            <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub" data-i18n="home.know_kicker">Get to Know Us</div>
+            <h2 class="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-light leading-[1.04] engraved-heading" data-i18n="nav.who">Who We Are</h2>
+          </div>
+          <div class="lg:col-span-8 space-y-6">
+            <p class="text-xl sm:text-2xl lg:text-[1.8rem] font-light leading-[1.38] engraved-heading" data-i18n="home.who_lead">
+              We focus on value adding services to businesses during workspace design, construction, and relocation projects. We are experts on managing scope, budget, and time.
+            </p>
+            <p class="text-sm sm:text-base leading-relaxed engraved-sub max-w-2xl" data-i18n="home.who_body">
+              It's the relationships we've built with our clients that make everything possible. We align business needs and priorities with senior sponsors' vision while integrating employees' needs.
+            </p>
+            <div class="pt-3">
+              <button type="button" data-route="who-we-are" class="inline-flex items-center gap-3 px-6 py-3.5 bg-ink text-stone-bg font-mono text-[11px] tracking-[0.22em] uppercase hover:opacity-85 transition-opacity cursor-pointer no-engrave">
+                <span data-i18n="btn.readmore">Read More</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ARCHITECTURAL DELIVERY PROTOCOL (Minimal Interactive Swiss Process) -->
+        <div class="mt-14 sm:mt-20 pt-10 border-t border-hairline">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+            <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub" data-i18n="method.kicker">How We Deliver // From Shell to Handover</div>
+            <div class="font-mono text-[10px] tracking-[0.2em] uppercase engraved-sub tabular">QUALITY · TIME · COST</div>
+          </div>
+
+          <div id="method-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y border-hairline gap-px bg-hairline">
+            <button type="button" data-method="0" class="method-step text-left py-7 px-5 sm:px-6 bg-stone-bg transition-colors cursor-pointer group border-t-2 border-ink">
+              <div class="flex items-center justify-between font-mono text-[10.5px] tracking-[0.22em] uppercase engraved-sub mb-3">
+                <span class="tabular text-ink font-medium">01</span>
+                <span data-i18n="method.s1.tag">Initiation</span>
+              </div>
+              <div class="text-2xl sm:text-[1.6rem] font-light engraved-heading mb-2" data-i18n="method.s1.title">Align &amp; Scope</div>
+              <p class="text-xs sm:text-[13px] leading-relaxed engraved-sub" data-i18n="method.s1.desc">Preliminary budgets, realistic master schedules, and executive stakeholder alignment before design starts.</p>
+            </button>
+
+            <button type="button" data-method="1" class="method-step text-left py-7 px-5 sm:px-6 bg-stone-bg transition-colors cursor-pointer group border-t-2 border-transparent hover:border-ink/40">
+              <div class="flex items-center justify-between font-mono text-[10.5px] tracking-[0.22em] uppercase engraved-sub mb-3">
+                <span class="tabular">02</span>
+                <span data-i18n="method.s2.tag">Planning</span>
+              </div>
+              <div class="text-2xl sm:text-[1.6rem] font-light engraved-heading mb-2" data-i18n="method.s2.title">Design &amp; Tender</div>
+              <p class="text-xs sm:text-[13px] leading-relaxed engraved-sub" data-i18n="method.s2.desc">Focus group feedback, complete technical drawings, and transparent contractor tender governance.</p>
+            </button>
+
+            <button type="button" data-method="2" class="method-step text-left py-7 px-5 sm:px-6 bg-stone-bg transition-colors cursor-pointer group border-t-2 border-transparent hover:border-ink/40">
+              <div class="flex items-center justify-between font-mono text-[10.5px] tracking-[0.22em] uppercase engraved-sub mb-3">
+                <span class="tabular">03</span>
+                <span data-i18n="method.s3.tag">Execution</span>
+              </div>
+              <div class="text-2xl sm:text-[1.6rem] font-light engraved-heading mb-2" data-i18n="method.s3.title">Site Governance</div>
+              <p class="text-xs sm:text-[13px] leading-relaxed engraved-sub" data-i18n="method.s3.desc">Single-point coordination across architectural, MEP, and IT trades with strict QA/QC and cost control.</p>
+            </button>
+
+            <button type="button" data-method="3" class="method-step text-left py-7 px-5 sm:px-6 bg-stone-bg transition-colors cursor-pointer group border-t-2 border-transparent hover:border-ink/40">
+              <div class="flex items-center justify-between font-mono text-[10.5px] tracking-[0.22em] uppercase engraved-sub mb-3">
+                <span class="tabular">04</span>
+                <span data-i18n="method.s4.tag">Completion</span>
+              </div>
+              <div class="text-2xl sm:text-[1.6rem] font-light engraved-heading mb-2" data-i18n="method.s4.title">Smooth Handover</div>
+              <p class="text-xs sm:text-[13px] leading-relaxed engraved-sub" data-i18n="method.s4.desc">Testing, commissioning, defect-free delivery, and seamless employee relocation with zero disruption.</p>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUR SERVICES (Sharp Swiss Grid — Enlarged Titles, No Number Prefixes) -->
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-16 sm:py-24 border-t border-hairline">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+          <div>
+            <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub mb-2" data-i18n="home.services_kicker">Expertise</div>
+            <h2 class="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-light leading-[1.04] engraved-heading" data-i18n="home.services_title">Our Services</h2>
+          </div>
+          <button type="button" data-route="what-we-do" class="self-start sm:self-auto font-mono text-[11px] tracking-[0.2em] uppercase text-muted hover:text-ink transition-colors cursor-pointer">
+            <span data-i18n="nav.what">What We Do</span> →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-hairline border-y border-hairline">
+          <div class="py-8 lg:py-10 lg:pr-8 flex flex-col justify-between gap-8 group">
+            <div class="space-y-4">
+              <h3 class="text-3xl sm:text-[2.3rem] lg:text-[2.5rem] font-light leading-[1.08] engraved-heading" data-i18n="srv.pm.title">Project Management</h3>
+              <p class="text-sm sm:text-[15px] leading-relaxed engraved-sub" data-i18n="srv.pm.desc">We manage planning, new building, organization, relocation, control and coordination processes in office change processes while assuring deadlines are met and cost plans aren't overrun.</p>
+            </div>
+            <button type="button" data-route="what-we-do" class="self-start font-mono text-[10.5px] tracking-[0.22em] uppercase text-ink border-b border-transparent group-hover:border-ink pb-0.5 transition-all cursor-pointer"><span data-i18n="btn.more">More Info</span> →</button>
+          </div>
+
+          <div class="py-8 lg:py-10 lg:px-8 flex flex-col justify-between gap-8 group">
+            <div class="space-y-4">
+              <h3 class="text-3xl sm:text-[2.3rem] lg:text-[2.5rem] font-light leading-[1.08] engraved-heading" data-i18n="srv.ws.title">Workplace Strategies</h3>
+              <p class="text-sm sm:text-[15px] leading-relaxed engraved-sub" data-i18n="srv.ws.desc">We analyze your work flow and work patterns, determine and implement strategies specific to your institution's business goals to create spaces that enable faster growth.</p>
+            </div>
+            <button type="button" data-route="what-we-do" class="self-start font-mono text-[10.5px] tracking-[0.22em] uppercase text-ink border-b border-transparent group-hover:border-ink pb-0.5 transition-all cursor-pointer"><span data-i18n="btn.more">More Info</span> →</button>
+          </div>
+
+          <div class="py-8 lg:py-10 lg:pl-8 flex flex-col justify-between gap-8 group">
+            <div class="space-y-4">
+              <h3 class="text-3xl sm:text-[2.3rem] lg:text-[2.5rem] font-light leading-[1.08] engraved-heading" data-i18n="srv.tdd.title">Technical Due Diligence</h3>
+              <p class="text-sm sm:text-[15px] leading-relaxed engraved-sub" data-i18n="srv.tdd.desc">We provide comprehensive reports that enable data-driven decisions in office leasing and purchasing processes, aligned with corporate goals and cost plans.</p>
+            </div>
+            <button type="button" data-route="what-we-do" class="self-start font-mono text-[10.5px] tracking-[0.22em] uppercase text-ink border-b border-transparent group-hover:border-ink pb-0.5 transition-all cursor-pointer"><span data-i18n="btn.more">More Info</span> →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SELECTED PROJECTS (Sharp Editorial Hover Index) -->
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-16 sm:py-24 border-t border-hairline">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub mb-2" data-i18n="home.sel_kicker">Portfolio Index</div>
+            <h2 class="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-light leading-[1.04] engraved-heading" data-i18n="home.sel_title">Selected Projects</h2>
+          </div>
+          <button type="button" data-route="projects" class="self-start sm:self-auto px-5 py-2.5 border border-ink font-mono text-[11px] tracking-[0.2em] uppercase text-ink hover:bg-ink hover:text-stone-bg transition-colors cursor-pointer no-engrave">
+            <span data-i18n="btn.view_all_projects">View All 36 Projects</span> →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div id="home-selected-list" class="lg:col-span-7 divide-y divide-hairline border-y border-hairline"></div>
+          <div class="hidden lg:block lg:col-span-5 sticky top-[96px]">
+            <div onclick="openProjectDrawer(currentHomePreviewSlug)" class="overflow-hidden border border-hairline bg-[#181818] aspect-[4/3] relative cursor-pointer group no-engrave">
+              <img id="home-hover-preview-img" src="https://static.wixstatic.com/media/b4369b_2509c64258574bed9965eab33851e1df~mv2.jpg" alt="Project Preview" class="w-full h-full object-cover group-hover:scale-[1.02] transition-all duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+              <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between text-white">
+                <div>
+                  <div id="home-hover-preview-loc" class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/75">İstanbul · Levent 199</div>
+                  <div id="home-hover-preview-title" class="text-2xl font-light tracking-tight mt-0.5">Apple</div>
+                </div>
+                <div id="home-hover-preview-cta" class="font-mono text-[10px] tracking-[0.18em] uppercase px-3 py-1.5 border border-white/35 bg-black/40 backdrop-blur-sm group-hover:bg-white group-hover:text-ink transition-colors">
+                  <span data-i18n="btn.view_project">View Project</span> →
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WE PROUDLY SERVED (Architectural Hairline Logo Grid & Editorial Testimonials) -->
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-16 sm:py-24 border-t border-hairline">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub mb-2" data-i18n="home.served_kicker">Trusted By Global Brands</div>
+            <h2 class="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-light leading-[1.04] engraved-heading" data-i18n="home.served_title">We Proudly Served</h2>
+          </div>
+          <button type="button" data-route="clients" class="self-start sm:self-auto font-mono text-[11px] tracking-[0.2em] uppercase text-muted hover:text-ink transition-colors cursor-pointer">
+            <span data-i18n="btn.all_clients">All Clients</span> →
+          </button>
+        </div>
+
+        <!-- Clean Hairline Architectural Brand Wall (All Real Client Logos) -->
+        <div id="home-clients-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 border-t border-l border-hairline mb-16"></div>
+
+        <!-- Editorial Testimonial Band -->
+        <div class="border-y border-hairline py-10 sm:py-14">
+          <div class="flex items-center justify-between gap-4 mb-8">
+            <div id="testimonial-counter" class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted tabular">01 / 06</div>
+            <div class="flex items-center gap-2 no-engrave">
+              <button id="test-prev" type="button" class="w-10 h-10 border border-hairline flex items-center justify-center hover:bg-ink hover:text-stone-bg hover:border-ink transition-colors cursor-pointer" aria-label="Previous testimonial">←</button>
+              <button id="test-next" type="button" class="w-10 h-10 border border-hairline flex items-center justify-center hover:bg-ink hover:text-stone-bg hover:border-ink transition-colors cursor-pointer" aria-label="Next testimonial">→</button>
+            </div>
+          </div>
+          <blockquote id="testimonial-quote" class="text-xl sm:text-2xl lg:text-[1.8rem] font-light leading-[1.48] engraved-heading max-w-4xl mb-8 transition-opacity duration-300"></blockquote>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div id="testimonial-author" class="font-medium text-xs tracking-[0.14em] uppercase engraved-heading"></div>
+              <div id="testimonial-role" class="font-mono text-[10.5px] tracking-[0.14em] uppercase engraved-sub mt-1"></div>
+            </div>
+            <div id="testimonial-dots" class="flex items-center gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACT FOOTER (Sharp Architectural Inputs) -->
+      <footer class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-16 sm:py-24 border-t border-hairline">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          <div class="lg:col-span-5 space-y-5">
+            <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub" data-i18n="contact.kicker">Get in Touch</div>
+            <h2 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-light leading-[1.04] engraved-heading" data-i18n="contact.title">What can we accomplish together?</h2>
+            <p class="text-sm engraved-sub leading-relaxed" data-i18n="contact.subtitle">Let's talk about solutions we have developed specifically for you.</p>
+            <div class="pt-6 border-t border-hairline space-y-2 font-mono text-xs engraved-sub">
+              <div class="font-medium text-ink">Levent Loft</div>
+              <div>Büyükdere Street No:201 Flat 21, Şişli, İstanbul 34394</div>
+              <div class="pt-1"><a href="tel:+902122640110" class="hover:underline">+90 212 264 01 10</a></div>
+              <div><a href="mailto:info@time-ist.com" class="hover:underline">info@time-ist.com</a></div>
+              <div class="pt-2"><a href="https://www.linkedin.com" target="_blank" rel="noopener" class="underline hover:opacity-70">LinkedIn ↗</a></div>
+            </div>
+          </div>
+          <div class="lg:col-span-7">
+            <form id="home-contact-form" class="contact-form space-y-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <input type="text" required placeholder="First Name" class="w-full px-0 py-3 border-b border-hairline bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors" />
+                <input type="text" required placeholder="Last Name" class="w-full px-0 py-3 border-b border-hairline bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors" />
+              </div>
+              <input type="email" required placeholder="Email" class="w-full px-0 py-3 border-b border-hairline bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors" />
+              <textarea required rows="4" placeholder="Message" class="w-full px-0 py-3 border-b border-hairline bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none focus:border-ink transition-colors resize-none"></textarea>
+              <div class="pt-2">
+                <button type="submit" class="px-8 py-3.5 bg-ink text-stone-bg font-mono text-[11px] tracking-[0.22em] uppercase hover:opacity-85 transition-opacity cursor-pointer no-engrave" data-i18n="btn.send">Send</button>
+              </div>
+              <div class="form-feedback hidden font-mono text-xs text-emerald-700 pt-1">Thanks for submitting! We will get back to you shortly.</div>
+            </form>
+          </div>
+        </div>
+        <div class="mt-20 pt-6 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-muted">
+          <div>© <span id="footer-year"></span> TIME Proje Yönetimi ve Gayrimenkul Hizmetleri A.Ş.</div>
+          <div>İstanbul · Dubai · Bucharest</div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 02. WHO WE ARE ==================== -->
+    <section class="page-view" data-view="who-we-are">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-20 space-y-14 sm:space-y-16">
+        <div class="space-y-4 max-w-3xl">
+          <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted">02 // TIME</div>
+          <h1 class="text-5xl sm:text-6xl lg:text-7xl xl:text-[5rem] font-light leading-[0.98] engraved-heading" data-i18n="nav.who">Who We Are</h1>
+          <p class="text-lg sm:text-xl font-light text-ink/85 leading-relaxed" data-i18n="who.lead">
+            We focus on value adding services to businesses during your design, construction or relocation projects.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-7 rounded-2xl border border-hairline bg-white/45 space-y-2">
+            <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-muted">KPI 01</div>
+            <div class="text-2xl font-light engraved-heading" data-i18n="kpi.quality">Quality</div>
+            <p class="text-xs sm:text-sm engraved-sub leading-relaxed" data-i18n="kpi.quality_d">Strict design compliance, material standards, and commissioning quality across every trade.</p>
+          </div>
+          <div class="p-7 rounded-2xl border border-hairline bg-white/45 space-y-2">
+            <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-muted">KPI 02</div>
+            <div class="text-2xl font-light engraved-heading" data-i18n="kpi.time">Time</div>
+            <p class="text-xs sm:text-sm engraved-sub leading-relaxed" data-i18n="kpi.time_d">Realistic schedules and disciplined milestone tracking from kick-off to smooth handover.</p>
+          </div>
+          <div class="p-7 rounded-2xl border border-hairline bg-white/45 space-y-2">
+            <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-muted">KPI 03</div>
+            <div class="text-2xl font-light engraved-heading" data-i18n="kpi.cost">Cost</div>
+            <p class="text-xs sm:text-sm engraved-sub leading-relaxed" data-i18n="kpi.cost_d">Transparent preliminary budgets, tender governance, and proactive cost overrun prevention.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-6 space-y-5 text-sm sm:text-base leading-relaxed engraved-sub">
+            <p>In any type of project, there are three critical key indicators to manage: Quality, time and cost. We kick-off each project by aligning business needs and prioritizing indicators and guide all stakeholders during the process.</p>
+            <p>We firmly believe that kicking-off all projects with realistic schedules and preliminary budgets are the most important aspects of project management. We work closely with senior client sponsors to ensure that project scope is well-defined, business needs and expectations are clear within time and cost limits.</p>
+            <p>We encourage companies to challenge themselves by adopting new workplace trends and strategies. These accelerate corporate growth by maximizing productivity. Our key focus is to align business needs and priorities with senior sponsors' vision while implementing employees' needs and wants.</p>
+            <p>The most important phases of project management are planning and design. We run an effective time management schedule and also pay extra attention to keep corporate efficiency during these phases. We understand how crucial the moving phase for employees is and create a smooth change.</p>
+          </div>
+          <div class="lg:col-span-6">
+            <div class="rounded-2xl overflow-hidden border border-hairline aspect-[4/3]">
+              <img src="https://static.wixstatic.com/media/b4369b_b0961a1aaef44387ae33668737cb2300~mv2.jpg" alt="BAT Bucharest HQ" class="w-full h-full object-cover" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03. WHAT WE DO ==================== -->
+    <section class="page-view" data-view="what-we-do">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-20 space-y-14 sm:space-y-16">
+        <!-- Header & Discipline Index -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end pb-12 border-b border-hairline">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub">SERVICES &amp; SCOPE</div>
+            <h1 class="text-5xl sm:text-6xl lg:text-7xl xl:text-[5rem] font-light leading-[0.98] engraved-heading" data-i18n="nav.what">What We Do</h1>
+            <p class="text-base sm:text-lg engraved-sub leading-relaxed max-w-2xl" data-i18n="wwd.lead">
+              We focus on value adding services to businesses during workspace design, construction, and relocation projects — managing scope, budget, and time with precision.
+            </p>
+          </div>
+          <div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-2.5 lg:items-end font-mono text-[11px] tracking-[0.18em] uppercase">
+            <a href="#wwd-pm" class="text-ink hover:opacity-60 transition-opacity"><span data-i18n="srv.pm.title">Project Management</span> ↓</a>
+            <a href="#wwd-ws" class="text-ink hover:opacity-60 transition-opacity"><span data-i18n="srv.ws.title">Workplace Strategies</span> ↓</a>
+            <a href="#wwd-tdd" class="text-ink hover:opacity-60 transition-opacity"><span data-i18n="srv.tdd.title">Technical Due Diligence</span> ↓</a>
+          </div>
+        </div>
+
+        <!-- PROJECT MANAGEMENT -->
+        <article id="wwd-pm" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 pb-16 border-b border-hairline">
+          <div class="lg:col-span-4 space-y-3 lg:sticky lg:top-24 h-fit">
+            <h2 class="text-4xl sm:text-5xl lg:text-[3.1rem] font-light leading-[1.04] engraved-heading" data-i18n="srv.pm.title">Project Management</h2>
+            <div class="w-10 h-[1px] bg-ink/40 pt-1"></div>
+          </div>
+          <div class="lg:col-span-8 space-y-8">
+            <p class="text-lg sm:text-xl font-light leading-relaxed engraved-heading" data-i18n="wwd.pm.desc">
+              We manage planning, new building, organization, relocation, control and coordination processes in office change processes. We meticulously manage and finalize projects while assuring deadlines are met and cost plans aren't overrun.
+            </p>
+            <div class="space-y-3">
+              <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub" data-i18n="wwd.scope_label">Scope</div>
+              <div id="wwd-pm-scope" class="grid grid-cols-1 sm:grid-cols-2 border-t border-hairline"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WORKPLACE STRATEGIES -->
+        <article id="wwd-ws" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 pb-16 border-b border-hairline">
+          <div class="lg:col-span-4 space-y-3 lg:sticky lg:top-24 h-fit">
+            <h2 class="text-4xl sm:text-5xl lg:text-[3.1rem] font-light leading-[1.04] engraved-heading" data-i18n="srv.ws.title">Workplace Strategies</h2>
+            <div class="w-10 h-[1px] bg-ink/40 pt-1"></div>
+          </div>
+          <div class="lg:col-span-8 space-y-8">
+            <p class="text-lg sm:text-xl font-light leading-relaxed engraved-heading" data-i18n="wwd.ws.desc">
+              We analyze your work flow and your work patterns, determine and implement strategies specific to your institution's business goals. We create office spaces that enables reaching business goals faster and allows workforce growth.
+            </p>
+            <div class="space-y-3">
+              <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub" data-i18n="wwd.scope_label">Scope</div>
+              <div id="wwd-ws-scope" class="grid grid-cols-1 sm:grid-cols-2 border-t border-hairline"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TECHNICAL DUE DILIGENCE -->
+        <article id="wwd-tdd" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 pb-16 border-b border-hairline">
+          <div class="lg:col-span-4 space-y-3 lg:sticky lg:top-24 h-fit">
+            <h2 class="text-4xl sm:text-5xl lg:text-[3.1rem] font-light leading-[1.04] engraved-heading" data-i18n="srv.tdd.title">Technical Due Diligence</h2>
+            <div class="w-10 h-[1px] bg-ink/40 pt-1"></div>
+          </div>
+          <div class="lg:col-span-8 space-y-8">
+            <p class="text-lg sm:text-xl font-light leading-relaxed engraved-heading" data-i18n="wwd.tdd.desc">
+              We provide you comprehensive reports that enable data-driven decisions in office leasing and purchasing processes. We determine the right solution that overlaps with your corporate goals and cost plans.
+            </p>
+            <div class="space-y-3">
+              <div class="font-mono text-[10.5px] tracking-[0.26em] uppercase engraved-sub" data-i18n="wwd.scope_label">Scope</div>
+              <div id="wwd-tdd-scope" class="grid grid-cols-1 sm:grid-cols-2 border-t border-hairline"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bottom CTA Band -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-2">
+          <div class="space-y-1">
+            <div class="font-mono text-[10.5px] tracking-[0.24em] uppercase engraved-sub" data-i18n="contact.kicker">Get in Touch</div>
+            <div class="text-2xl sm:text-3xl font-light engraved-heading" data-i18n="contact.title">What can we accomplish together?</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 no-engrave">
+            <button type="button" data-route="projects" class="px-6 py-3.5 border border-ink text-ink font-mono text-[11px] tracking-[0.2em] uppercase hover:bg-ink hover:text-stone-bg transition-colors cursor-pointer">
+              <span data-i18n="btn.view_all_projects">View All 36 Projects</span> →
+            </button>
+            <button type="button" data-route="contact" class="px-6 py-3.5 bg-ink text-stone-bg font-mono text-[11px] tracking-[0.2em] uppercase hover:opacity-85 transition-opacity cursor-pointer">
+              <span data-i18n="nav.contact">Contact</span> →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04. PROJECTS (36) ==================== -->
+    <section class="page-view" data-view="projects">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-20 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div class="space-y-3">
+            <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted">04 // ARCHIVE (36 PROJECTS · 289 PHOTOS)</div>
+            <h1 class="text-5xl sm:text-6xl lg:text-7xl xl:text-[5rem] font-light leading-[0.98] engraved-heading" data-i18n="nav.projects">Projects</h1>
+          </div>
+          <div class="flex items-center gap-2 no-engrave">
+            <button id="view-grid-btn" type="button" class="px-3.5 py-2 rounded-lg border border-ink bg-ink text-stone-bg font-mono text-[11px] tracking-[0.16em] uppercase cursor-pointer">Grid</button>
+            <button id="view-list-btn" type="button" class="px-3.5 py-2 rounded-lg border border-hairline text-muted hover:text-ink font-mono text-[11px] tracking-[0.16em] uppercase cursor-pointer">Index</button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div id="project-filters" class="flex flex-wrap gap-2 no-engrave">
+          <button type="button" data-filter="all" class="filter-btn px-4 py-2 rounded-full border border-ink bg-ink text-stone-bg font-mono text-[11px] tracking-[0.15em] uppercase cursor-pointer">All (36)</button>
+          <button type="button" data-filter="istanbul" class="filter-btn px-4 py-2 rounded-full border border-hairline text-muted hover:text-ink font-mono text-[11px] tracking-[0.15em] uppercase cursor-pointer">İstanbul</button>
+          <button type="button" data-filter="ankara-kocaeli" class="filter-btn px-4 py-2 rounded-full border border-hairline text-muted hover:text-ink font-mono text-[11px] tracking-[0.15em] uppercase cursor-pointer">Ankara &amp; Kocaeli</button>
+          <button type="button" data-filter="international" class="filter-btn px-4 py-2 rounded-full border border-hairline text-muted hover:text-ink font-mono text-[11px] tracking-[0.15em] uppercase cursor-pointer">Dubai &amp; Bucharest</button>
+          <button type="button" data-filter="design" class="filter-btn px-4 py-2 rounded-full border border-hairline text-muted hover:text-ink font-mono text-[11px] tracking-[0.15em] uppercase cursor-pointer">Design &amp; Build</button>
+        </div>
+
+        <div id="projects-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PROJECT FULL DETAIL VIEW ==================== -->
+    <section class="page-view" data-view="project-detail">
+      <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 py-12 sm:py-16 space-y-12">
+        <div class="flex items-center justify-between gap-4">
+          <button type="button" data-route="projects" class="font-mono text-[11px] tracking-[0.2em] uppercase text-muted hover:text-ink cursor-pointer">← <span data-i18n="btn.back_projects">Back to Projects</span></button>
+          <div id="pd-photo-count" class="font-mono text-[11px] tracking-[0.2em] uppercase text-muted tabular"></div>
+        </div>
+
+        <div class="space-y-4">
+          <div id="pd-kicker" class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted"></div>
+          <h1 id="pd-title" class="text-5xl sm:text-6xl lg:text-7xl font-light leading-[0.98] engraved-heading"></h1>
+        </div>
+
+        <!-- Hero Photo -->
+        <div class="rounded-2xl overflow-hidden border border-hairline bg-[#181818] aspect-[16/9] cursor-pointer group" onclick="openLightbox(0)">
+          <img id="pd-hero-img" src="" alt="" class="w-full h-full object-cover group-hover:scale-[1.015] transition-transform duration-500" />
+        </div>
+
+        <!-- Specs & Narrative -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div class="lg:col-span-4 space-y-4 p-6 rounded-2xl border border-hairline bg-white/45 h-fit">
+            <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-muted" data-i18n="pd.specs">Project Specifications</div>
+            <div class="divide-y divide-hairline text-sm">
+              <div class="py-3 flex justify-between gap-4"><span class="text-muted font-mono text-xs">Client</span><span id="pd-client" class="font-medium text-right"></span></div>
+              <div class="py-3 flex justify-between gap-4"><span class="text-muted font-mono text-xs">Location</span><span id="pd-location" class="text-right"></span></div>
+              <div class="py-3 flex justify-between gap-4"><span class="text-muted font-mono text-xs">Building</span><span id="pd-building" class="text-right"></span></div>
+              <div class="py-3 flex justify-between gap-4"><span class="text-muted font-mono text-xs">Scope</span><span id="pd-scope" class="text-right"></span></div>
+            </div>
+            <button type="button" data-route="contact" class="w-full mt-2 py-3 rounded-lg bg-ink text-stone-bg font-mono text-[11px] tracking-[0.18em] uppercase hover:opacity-85 transition-opacity cursor-pointer no-engrave" data-i18n="btn.inquire_similar">
+              Inquire About a Similar Project →
+            </button>
+          </div>
+
+          <div class="lg:col-span-8 space-y-6">
+            <div class="space-y-3">
+              <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-muted" data-i18n="pd.overview">Project Overview</div>
+              <p id="pd-summary" class="text-base sm:text-lg font-light leading-relaxed text-ink/90"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div class="p-4 rounded-xl border border-hairline bg-white/40">
+                <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted mb-1">Quality</div>
+                <div class="text-sm text-ink/90">Architectural &amp; MEP compliance with full QA/QC inspection.</div>
+              </div>
+              <div class="p-4 rounded-xl border border-hairline bg-white/40">
+                <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted mb-1">Time</div>
+                <div class="text-sm text-ink/90">Master schedule governance from concept through handover.</div>
+              </div>
+              <div class="p-4 rounded-xl border border-hairline bg-white/40">
+                <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted mb-1">Cost</div>
+                <div class="text-sm text-ink/90">Transparent tender evaluation and disciplined budget control.</div>
+              </div>
+              <div class="p-4 rounded-xl border border-hairline bg-white/40">
+                <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted mb-1">Stakeholders</div>
+                <div class="text-sm text-ink/90">Single-point coordination across client, design, and contractors.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full Gallery Grid -->
+        <div class="space-y-6 pt-6 recessed-t">
+          <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted" data-i18n="pd.gallery">Project Gallery — Click any image to enlarge</div>
+          <div id="pd-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Prev / Next Project Navigation -->
+        <div class="pt-10 recessed-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          <button id="pd-prev-btn" type="button" class="px-5 py-3.5 rounded-xl border border-hairline bg-white/45 hover:border-ink transition-colors text-left cursor-pointer"></button>
+          <button id="pd-next-btn" type="button" class="px-5 py-3.5 rounded-xl border border-hairline bg-white/45 hover:border-ink transition-colors text-right cursor-pointer"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05. CLIENTS ==================== -->
+    <section class="page-view" data-view="clients">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-20 space-y-14 sm:space-y-16">
+        <div class="space-y-4 max-w-3xl">
+          <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted">05 // PARTNERSHIPS</div>
+          <h1 class="text-5xl sm:text-6xl lg:text-7xl xl:text-[5rem] font-light leading-[0.98] engraved-heading" data-i18n="nav.clients">Clients</h1>
+          <p class="text-base sm:text-lg engraved-sub leading-relaxed">It's the relationships we've built with our clients that make everything possible.</p>
+        </div>
+
+        <div id="clients-full-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+
+        <div class="space-y-8 pt-10 recessed-t">
+          <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted">Client Feedback (06)</div>
+          <div id="clients-testimonials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 06. desk-in ==================== -->
+    <section class="page-view" data-view="desk-in">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-20 space-y-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted">06 // HYBRID WORKSPACE PLATFORM</div>
+            <h1 class="text-5xl sm:text-6xl lg:text-7xl font-light leading-[1.0] engraved-heading">desk-in: Making Hybrid Work Easier.</h1>
+            <p class="text-base sm:text-lg engraved-sub leading-relaxed max-w-2xl">
+              desk-in is a sophisticated workspace reservation and management application that empowers organizations to efficiently manage their hybrid work model.
+            </p>
+          </div>
+          <div class="lg:col-span-5 lg:text-right">
+            <a href="https://www.desk-in.com" target="_blank" rel="noopener" class="inline-flex items-center gap-3 px-6 py-3.5 rounded-lg bg-ink text-stone-bg font-mono text-[11px] tracking-[0.2em] uppercase hover:opacity-85 transition-opacity no-engrave">
+              www.desk-in.com ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="space-y-6 pt-8 recessed-t">
+          <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted">desk-in Clients (17)</div>
+          <div id="deskin-clients-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 07. CONTACT ==================== -->
+    <section class="page-view" data-view="contact">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
+          <div class="lg:col-span-5 space-y-6">
+            <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-muted">07 // CONTACT</div>
+            <h1 class="text-5xl sm:text-6xl lg:text-7xl xl:text-[5rem] font-light leading-[0.98] engraved-heading" data-i18n="nav.contact">Contact</h1>
+            <p class="text-base engraved-sub leading-relaxed">What can we accomplish together? Let's talk about solutions we have developed specifically for you.</p>
+            <div class="p-6 rounded-2xl border border-hairline bg-white/45 space-y-2 font-mono text-xs text-ink/85">
+              <div class="font-medium text-ink">Levent Loft</div>
+              <div>Büyükdere Street No:201 Flat 21</div>
+              <div>Şişli, İstanbul 34394</div>
+              <div class="pt-2"><a href="tel:+902122640110" class="hover:underline">+90 212 264 01 10</a></div>
+              <div><a href="mailto:info@time-ist.com" class="hover:underline">info@time-ist.com</a></div>
+            </div>
+          </div>
+          <div class="lg:col-span-7">
+            <form class="contact-form p-7 sm:p-10 rounded-2xl border border-hairline bg-white/50 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" required placeholder="First Name" class="w-full px-4 py-3 rounded-lg border border-hairline bg-white/75 text-sm focus:outline-none focus:border-ink" />
+                <input type="text" required placeholder="Last Name" class="w-full px-4 py-3 rounded-lg border border-hairline bg-white/75 text-sm focus:outline-none focus:border-ink" />
+              </div>
+              <input type="email" required placeholder="Email" class="w-full px-4 py-3 rounded-lg border border-hairline bg-white/75 text-sm focus:outline-none focus:border-ink" />
+              <textarea required rows="5" placeholder="Message" class="w-full px-4 py-3 rounded-lg border border-hairline bg-white/75 text-sm focus:outline-none focus:border-ink"></textarea>
+              <button type="submit" class="px-7 py-3.5 rounded-lg bg-ink text-stone-bg font-mono text-[11px] tracking-[0.2em] uppercase hover:opacity-85 transition-opacity cursor-pointer no-engrave" data-i18n="btn.send">Send</button>
+              <div class="form-feedback hidden font-mono text-xs text-emerald-700 pt-1">Thanks for submitting! We will get back to you shortly.</div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PROJECT SLIDE-OVER DRAWER ==================== -->
+  <div id="project-drawer-backdrop" class="fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm" onclick="closeDrawer()"></div>
+  <aside id="project-drawer" class="fixed top-0 right-0 bottom-0 z-[80] w-full max-w-lg bg-stone-bg border-l border-hairline flex flex-col shadow-2xl no-engrave" aria-label="Project Summary">
+    <div class="p-5 border-b border-hairline flex items-center justify-between">
+      <div id="drawer-kicker" class="font-mono text-[10px] tracking-[0.22em] uppercase text-muted">Project Preview</div>
+      <button type="button" onclick="closeDrawer()" class="px-3 py-1.5 rounded-md border border-hairline font-mono text-[11px] tracking-[0.16em] uppercase hover:bg-ink hover:text-stone-bg transition-colors cursor-pointer">Close ✕</button>
+    </div>
+    <div class="p-6 flex-1 overflow-y-auto space-y-5">
+      <div class="rounded-xl overflow-hidden border border-hairline bg-[#181818] aspect-[16/10] cursor-pointer" onclick="openDrawerHeroLightbox()">
+        <img id="drawer-img" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+      <!-- Mini Thumbnail Strip -->
+      <div id="drawer-thumbs" class="flex gap-2 overflow-x-auto pb-1"></div>
+      <div class="space-y-1">
+        <h2 id="drawer-title" class="text-2xl sm:text-3xl font-light text-ink"></h2>
+        <div id="drawer-scope" class="font-mono text-[11px] tracking-[0.14em] uppercase text-muted"></div>
+      </div>
+      <div class="divide-y divide-hairline border-y border-hairline text-sm">
+        <div class="py-2.5 flex justify-between gap-4"><span class="font-mono text-xs text-muted">Location</span><span id="drawer-location" class="text-right"></span></div>
+        <div class="py-2.5 flex justify-between gap-4"><span class="font-mono text-xs text-muted">Building</span><span id="drawer-building" class="text-right"></span></div>
+        <div class="py-2.5 flex justify-between gap-4"><span class="font-mono text-xs text-muted">Gallery</span><span id="drawer-count" class="font-mono text-xs text-right"></span></div>
+      </div>
+    </div>
+    <div class="p-5 border-t border-hairline">
+      <button id="drawer-more-btn" type="button" class="w-full py-3.5 rounded-lg bg-ink text-stone-bg font-mono text-[11px] tracking-[0.22em] uppercase hover:opacity-85 transition-opacity cursor-pointer">
+        <span data-i18n="btn.more_detail">More</span> →
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== FULLSCREEN LIGHTBOX ==================== -->
+  <div id="lightbox" class="fixed inset-0 z-[100] flex-col justify-between p-4 sm:p-6 no-engrave">
+    <div class="flex items-center justify-between text-white">
+      <div id="lb-counter" class="font-mono text-xs tracking-[0.2em] uppercase tabular text-white/85">1 / 1</div>
+      <button type="button" onclick="closeLightbox()" class="px-4 py-2 rounded-lg bg-white text-black font-mono text-xs font-medium tracking-[0.18em] uppercase hover:bg-neutral-200 transition-colors cursor-pointer">
+        CLOSE ✕
+      </button>
+    </div>
+
+    <div class="relative flex-1 flex items-center justify-center my-4 min-h-0">
+      <button id="lb-prev-btn" type="button" onclick="stepLightbox(-1)" class="absolute left-1 sm:left-4 w-11 h-11 rounded-full bg-white text-black flex items-center justify-center text-lg hover:bg-neutral-200 transition-colors cursor-pointer z-10" aria-label="Previous image">←</button>
+      <img id="lb-img" src="" alt="" class="max-w-full max-h-full object-contain rounded-lg" />
+      <button id="lb-next-btn" type="button" onclick="stepLightbox(1)" class="absolute right-1 sm:right-4 w-11 h-11 rounded-full bg-white text-black flex items-center justify-center text-lg hover:bg-neutral-200 transition-colors cursor-pointer z-10" aria-label="Next image">→</button>
+    </div>
+
+    <div id="lb-thumbs" class="flex justify-center gap-2 overflow-x-auto pb-1"></div>
+  </div>
+
+  <script>
+    const WIX_MEDIA = 'https://' + 'static.wixstatic.com/media/';
+    const WIX_BASE = WIX_MEDIA;
+
+    const PROJECTS = [
+      { slug: 'apple', title: 'Apple', scope: 'Project Management', location: 'İstanbul', building: 'Levent 199', gallery: ['b4369b_2509c64258574bed9965eab33851e1df~mv2.jpg', 'b4369b_947cdc425cf74dc3904f746ec9a26ef6~mv2.jpg', 'b4369b_03bdadcc376b4fbba0ca912550b9d31f~mv2.jpg', 'b4369b_32fa068259ed40e6835261b49c4a9ce7~mv2.jpg', 'b4369b_c639394bed444a04a24303e246555d89~mv2.jpg', 'b4369b_2c98400a8c6f462a90a1717ff9f2dac3~mv2.jpg', 'b4369b_dff55f24177a495cb6c59e1f9deda35d~mv2.jpg', 'b4369b_401e01c61e3c4812ab1b416e81c355b0~mv2.jpg', 'b4369b_0c47e9a1925f4c55ac7c97c3eda75a1d~mv2.jpg'] },
+      { slug: 'apple-renovation', title: 'Apple (Refurbishment)', scope: 'Refurbishment Project Management', location: 'İstanbul', building: 'Levent 199', gallery: ['b4369b_80e1fe97d2434e22ab04e06cd1c51ae9~mv2.jpg', 'b4369b_3b4c3d7f83924179b87a802f92c126fa~mv2.jpeg', 'b4369b_90b54a953ed1437c89463f832f7a18d7~mv2.jpg', 'b4369b_7b463abb28424ce59ff6d7126ab1bb9c~mv2.jpg', 'b4369b_2f72e40634554f8fbff0d08df1d91658~mv2.jpg'] },
+      { slug: 'basf-innovation-center', title: 'BASF Innovation Center', scope: 'Construction Management', location: 'İstanbul', building: 'New Build, Teknopark İstanbul', gallery: ['b4369b_823806842f124a80bc7670110cb6e3bc~mv2.jpg', 'b4369b_1b6403d0ff214ba08593b192d444538d~mv2.jpg', 'b4369b_11f3b9ea04b04e8397b6fa30480553bf~mv2.jpg', 'b4369b_184755c451b8494d947111355b265bf1~mv2.jpg', 'b4369b_7352069f128943308791754da0c36605~mv2.jpg', 'b4369b_75a1f5eaca8c412a8d494ae5e6d08ff3~mv2.jpg', 'b4369b_970f57cae47e40e9bcc344b13383098c~mv2.jpg', 'b4369b_456d25849ce4457b959270312bf4094a~mv2.jpg', 'b4369b_969bee2f9a8f46cbbe6d1334e26f5e61~mv2.jpg', 'b4369b_565ed78da9d54973898d928ac299c6c7~mv2.jpg', 'b4369b_f39f59f6082b43e3a9e050e4281b7e25~mv2.jpg', 'b4369b_f97e7fa099ae48e581a364bdb2815e6b~mv2.jpg', 'b4369b_e81f326ac04342bda26297ba0b8befaa~mv2.jpg'] },
+      { slug: 'stryker-dubai', title: 'Stryker EEMEA Innovation Center', scope: 'Conceptual Design & Project Management', location: 'Dubai', building: 'Central Park Towers', gallery: ['b4369b_d2ffdc8dfed44383be4f1644fcc5b6a5~mv2.jpg', 'b4369b_a4929444272a4f299b0979b3cc801431~mv2.jpg', 'b4369b_51423be043684b1ca53089d29c81e378~mv2.jpg', 'b4369b_2bfe3a66dd82477e91c60cc4f1d612be~mv2.jpg', 'b4369b_40c1101a53774c0ab2feb75e59fba341~mv2.jpg', 'b4369b_41f0d4e7354a42c7b44745c6f68fb9b6~mv2.jpg', 'b4369b_cfd065b8602147c6bffedd232ac9d1b4~mv2.jpg'] },
+      { slug: 'stryker-dubai-8f6da1', title: 'Stryker', scope: 'Project Management', location: 'Dubai', building: 'Central Park Towers', gallery: ['b4369b_aa667b2383f54d4ea0c4bb8671c0cca5~mv2.jpg', 'b4369b_843512ab86b54cf99c6e0ae7c5260efb~mv2.jpg', 'b4369b_57a912e78fa34d4e89b990b0a422e9a3~mv2.jpg', 'b4369b_ea83620278c04e90ba6a12d40f29e5ef~mv2.jpg', 'b4369b_1fb9bb9fbae249bc8599fdf7af18a8d1~mv2.jpg', 'b4369b_0b5ea2d222bb4fe6a0d60df15d1b86aa~mv2.jpg', 'b4369b_857aa2f6c89241bb943def76c513ae0a~mv2.jpg'] },
+      { slug: 'electrolux', title: 'Electrolux', scope: 'Project Management', location: 'İstanbul', building: 'İnci Plaza', gallery: ['b4369b_4bc47c8861134a2c8853ae963c48cfb0~mv2.jpg', 'b4369b_7944c473cbe94119acf39d0df208bb2f~mv2.jpg', 'b4369b_8ca76d3f5a7447cc8b9449a009e5fc92~mv2.jpg', 'b4369b_31412782c59e4fe7a89b56de2e139df9~mv2.jpg', 'b4369b_f87d1506e9654b779d954bc7869d9b54~mv2.jpg', 'b4369b_87cbf5fd6c79473cb9973f50d21eed7c~mv2.jpg', 'b4369b_027d531709ef417e9d036e33e1175314~mv2.jpg', 'b4369b_2787c74ecea14222a63c482f3f143771~mv2.jpg'] },
+      { slug: 'bat-bucharest-70d6ea', title: 'BAT Bucharest HQ', scope: 'Project Management & Design', location: 'Bucharest', building: 'Bucharest Business Park', gallery: ['b4369b_b0961a1aaef44387ae33668737cb2300~mv2.jpg', 'b4369b_4b08c95b9c3e40d286080d08830356a4~mv2.jpg', 'b4369b_4061d84e0f1b4caea395f8ec2fa842b2~mv2.jpg', 'b4369b_df7391780510457785663a09076f1787~mv2.jpg', 'b4369b_9c935835f6d949e09eea2cf133e3047c~mv2.jpg', 'b4369b_65545f7d682c4f7fb30295fee8255593~mv2.jpg', 'b4369b_b9be459313ca490bbdef770d14d86352~mv2.jpg', 'b4369b_5c10c47d198d463eabe410c131fd56f8~mv2.jpg', 'b4369b_fb14e71aa4d740f99eee48e03d1796b1~mv2.jpg', 'b4369b_adf7dc7b87ed42df9b2b35b778bccc04~mv2.jpg', 'b4369b_86269364692d4491a4e75100718ae10f~mv2.jpg'] },
+      { slug: 'bat-bucharest', title: 'BAT Bucharest Trading Center', scope: 'Design & Project Management', location: 'Bucharest', building: 'Bucharest Business Park', gallery: ['b4369b_7e2d1b177e7e4737ab90fe4f4268cda5~mv2.jpg', 'b4369b_1b3edd2670e044a4bd54c183c7fd3a7b~mv2.jpg', 'b4369b_129247fe13284ad2a43c5a6ace950d7a~mv2.jpg', 'b4369b_55c7c494a4154061a08931538fa138eb~mv2.jpg', 'b4369b_03f675aec1e84a1fadb3d132905e9276~mv2.jpg', 'b4369b_3097cbb25b59473aab402afe7298132b~mv2.jpg', 'b4369b_517242055dfe467582f3a025f38d631b~mv2.jpg'] },
+      { slug: 'project-title-6', title: 'BAT', scope: 'Project Management', location: 'İstanbul', building: 'Orjin Maslak', gallery: ['b4369b_1109b1d3dd1f4cfc952e17515cde0f38~mv2.jpg', 'b4369b_7824b4044b104cddb95f53b105c312ea~mv2.jpg', 'b4369b_3dc9f4d43ba34d049a6708159acc0bd2~mv2.jpg', 'b4369b_40b4c89812c44c2895dc360e7ba8186a~mv2.jpg'] },
+      { slug: 'enerjisa-regional-hq', title: 'EnerjiSa Regional HQ', scope: 'Project Management', location: 'Ankara', building: 'YDA Center', gallery: ['b4369b_54784e2a737c4fdf9b4251d78c585795~mv2.jpg', 'b4369b_c3b1a736b85c4933866a3f5d09c5c266~mv2.jpg', 'b4369b_b83b4166f153433fb494bc727ce5563a~mv2.jpg', 'b4369b_e18a09f447434682a13d499d5dce1dfb~mv2.jpg', 'b4369b_96501a915a9d465dba8fcd004cd689ca~mv2.jpg', 'b4369b_065ec078b08e468e95c8a81b16cb553a~mv2.jpg', 'b4369b_a96e87c7735d4815aac60b6abf91b7f0~mv2.jpg'] },
+      { slug: 'enerjisa', title: 'EnerjiSa Client Experience Center', scope: 'Project Management', location: 'Ankara', building: 'YDA Center', gallery: ['b4369b_7463444b59144ceaa1f97f2c98aeca70~mv2.jpeg', 'b4369b_459fae971dd349dfbb949b89ee150bca~mv2.jpeg', 'b4369b_4011b58dcf5c4f97ac3afead1e39f09b~mv2.jpeg', 'b4369b_bebcc7d8b7084869a2e610be21d58026~mv2.jpeg', 'b4369b_73c4efd2c2fa438ba48b6e3f7560f921~mv2.jpeg', 'b4369b_85c855bcba964cdb867bd4981dc87b3b~mv2.jpeg', 'b4369b_a69f12c950a646b1a53ea3a9f9785bf0~mv2.jpeg', 'b4369b_6553905fe3ac4ff0b71089501d0cba47~mv2.jpeg', 'b4369b_c0aa329bfb8f4af8b07f0d12346f30a2~mv2.jpeg', 'b4369b_918443cad8f34965b75915e67c58d830~mv2.jpeg'] },
+      { slug: 'abb-0216f3', title: 'ABB', scope: 'Project Management', location: 'İstanbul', building: 'Hilltown', gallery: ['b4369b_097a1381cd4c487397b36365aa0f5d82~mv2.jpg', 'b4369b_aff67818fd034637a676e4f4bfb91b42~mv2.jpg', 'b4369b_6826a590e7294cfe912bb9e809400da6~mv2.jpg', 'b4369b_9cdfa2e94403450fb9612a3cc88dfcb2~mv2.jpg', 'b4369b_29b851ac27e44fb18cb9367f8b08871b~mv2.jpg', 'b4369b_643185e2963e476e98ad6f5b7f633dce~mv2.jpg', 'b4369b_ea3bfb8892fe4fb28650599095988fe1~mv2.jpg', 'b4369b_8c84e4ac5aab4f3eb292d997c77e7068~mv2.jpg', 'b4369b_db638f017db745de99e8622ae1a3150d~mv2.jpg'] },
+      { slug: 'abb', title: 'ABB Client Experience Center', scope: 'Project Management', location: 'İstanbul', building: 'Hilltown', gallery: ['b4369b_402b3633094e490b916e2d8f6c9e245e~mv2.jpg', 'b4369b_70dc8366404348f89ee2a7f9ae08c872~mv2.jpg', 'b4369b_c824b75eb6a942689cfde2894dd846a0~mv2.jpg', 'b4369b_42038688fd074fa198ddbebce885b742~mv2.jpg', 'b4369b_a835ad8f3aa34fc7b026449d3a4b7a91~mv2.jpg'] },
+      { slug: 'fortinet', title: 'Fortinet', scope: 'Project Management', location: 'İstanbul', building: 'Emaar Square Office', gallery: ['b4369b_916f54c718bd427197c3b2593920ff20~mv2.jpg', 'b4369b_98058624238b4c6f9209f640ba34c49b~mv2.jpg', 'b4369b_e7d8b5746d51436788deecbb20920a45~mv2.jpg', 'b4369b_553dc252474745b58bd79e8f7f44aa04~mv2.jpg', 'b4369b_8f4c379931a0476a9948abbc0948cdc8~mv2.jpg', 'b4369b_2ffbe3cb00e447c58bf23af38dbfb509~mv2.jpg'] },
+      { slug: 'project-2', title: 'Beiersdorf', scope: 'Project Management & Build', location: 'İstanbul', building: 'Vadi İstanbul', gallery: ['b4369b_4dd31f83717f492783ccf3e74522470a~mv2.jpg', 'b4369b_5bb52390ea5245adb0984b22a532e689~mv2.jpg', 'b4369b_7881ad2c240a4f0d88cc6e432db845ed~mv2.jpg', 'b4369b_bf4ee17a37b44ffe91aba8d131eabd1a~mv2.jpg', 'b4369b_c53ab85ed8474c23865f8a34097d2295~mv2.jpg'] },
+      { slug: 'novo-nordisk', title: 'Novo Nordisk', scope: 'Project Management', location: 'İstanbul', building: 'Akmerkez', gallery: ['b4369b_81617a2d58764c43b1f1fa1d6e43b9cf~mv2.png', 'b4369b_fb29069860cc42dbb79474fa543c1963~mv2.jpg', 'b4369b_84ed9b8b8a7d4123a9f40f1b18baf5a3~mv2.jpg', 'b4369b_8b3432d2268041d9aaf1bb6184644e10~mv2.jpg', 'b4369b_4b035bc57f904bd5b2f0abe2de7eba25~mv2.jpg', 'b4369b_15196f5538e849bca07d56c18f42daa9~mv2.jpg', 'b4369b_8653b1802fd24e1da5fcfe70d90b8b25~mv2.jpg', 'b4369b_b8cd3a8fe357413a9167bbdab9f2481e~mv2.jpg'] },
+      { slug: 'mann-hummel', title: 'Mann+Hummel', scope: 'Project Management', location: 'İstanbul', building: 'Nidakule Küçükyalı', gallery: ['b4369b_f8c9e277a41b4b968a283e176b1304fb~mv2.jpeg', 'b4369b_08d6e48f2bc7418fa334795ca0edcbc3~mv2.jpeg', 'b4369b_6494f4ccd03742548555bd50ef2d7531~mv2.jpeg', 'b4369b_5a9a60df53c94f2ca73fb62eb87c4a2c~mv2.jpeg', 'b4369b_66e701ccbdc84449b57aed6a69c4fa80~mv2.jpeg', 'b4369b_beb5d4852f0345338bcfc9d2bd840037~mv2.jpeg', 'b4369b_767515857d9843d08536ffebe42a80da~mv2.jpeg', 'b4369b_e99e866e04f5411291e594ee0cb3f847~mv2.jpeg', 'b4369b_b45dd85ec63a4de0a71e0347a97c414e~mv2.jpeg'] },
+      { slug: 'white-case', title: 'White & Case', scope: 'Project Management', location: 'İstanbul', building: 'Corporate Office', gallery: ['b4369b_8ba0aeef93434cfd8844bf5cd780bf0c~mv2.jpg', 'b4369b_2c3556b15c324ff69fec1cf230021850~mv2.jpg', 'b4369b_54534a59fc4f43688d54f8ba5edfb586~mv2.jpg', 'b4369b_95e37f2e45834c05b805ea7d0b34e003~mv2.jpg', 'b4369b_167f812e6b264e609864f7ce57291f50~mv2.jpg', 'b4369b_2a57c13024f14bcf8bc83a88be2b16b7~mv2.jpg', 'b4369b_9e316f9839f2488ea0e34a1869c3fb0e~mv2.jpg', 'b4369b_0073b72bceca4ae0b46f26ddf6a9b295~mv2.jpg', 'b4369b_c44e8dd9f7f143efb5959b6b1caa1d7d~mv2.jpg', 'b4369b_7879392efb9344e599fdec57fa68f931~mv2.jpg', 'b4369b_fa094e7c1b3449f7a8c56c80697d199c~mv2.jpg', 'b4369b_5164724fe71149b18cb1c7a238f3bee0~mv2.jpg', 'b4369b_ed5554e182a54ebeb1c9515b7b374326~mv2.jpg'] },
+      { slug: 'ekomak-atlas-copco', title: 'Atlas Copco', scope: 'Project Management', location: 'Kocaeli', building: 'New Build', gallery: ['b4369b_0845237309a2493ea4efbc1c9aadef1d~mv2.jpeg', 'b4369b_4df63b0587c94a2bb3e065be8d9a2bf7~mv2.jpeg', 'b4369b_b9344ad7accf4b448547c58264ba0516~mv2.jpeg', 'b4369b_85b978e361d748eba9d4610154d7936b~mv2.jpeg', 'b4369b_ec9177ad0a3643c7ae0dd4f3de1c77c9~mv2.jpeg'] },
+      { slug: 'thyssenkrupp', title: 'ThyssenKrupp', scope: 'Project Management', location: 'Ankara', building: 'Ankara Organized Industrial Zone', gallery: ['b4369b_6d55919d0929496f9bf7d7997fb5ee92~mv2.jpg', 'b4369b_aa7b4b6febfd4fb3a3cefecc5eda17eb~mv2.jpg', 'b4369b_844f66d5d0ba49d98e2ec1fce8807351~mv2.jpg', 'b4369b_61593534210e4df49976b7c8a0c1e3e6~mv2.jpg', 'b4369b_ec208004005341fdbf47a2eb7f77d776~mv2.jpg', 'b4369b_baec4e365327418885fe0997b8708611~mv2.jpg', 'b4369b_94301144d9134ae0822d08fe4f80c6bd~mv2.jpg', 'b4369b_9c1b666846714b4b9f0d911dc6f11b4e~mv2.jpg', 'b4369b_8a73fd46131f4b4a9a331db807224ccb~mv2.jpg', 'b4369b_d40f3195f22e4fd4b5b0a19e3b190a46~mv2.jpg', 'b4369b_639f0cb8fd614b69892c2e858a357f70~mv2.jpg'] },
+      { slug: 'sompo-insurance', title: 'Sompo Insurance', scope: 'Project Management', location: 'İstanbul', building: 'Sompo Plaza', gallery: ['b4369b_8870032f3f494f7cb3d16979f6c1b148~mv2.jpg', 'b4369b_54af87255cb24fda81ccd5da6fa4bfc9~mv2.jpg', 'b4369b_dbcaa41677274e709d932407202dcddc~mv2.jpg', 'b4369b_239a92b22f0e4ba68bec9aa5d75ab3f5~mv2.jpg', 'b4369b_550c11177ae54c8c8a32c1e15f2a1b20~mv2.jpg', 'b4369b_e2003592ddf2488eb920e7aba50e660c~mv2.jpg', 'b4369b_63e4b066f2014a21ad53446b34f453cb~mv2.jpg', 'b4369b_055bbd9b1b404be58448a25eb416bfe2~mv2.jpg', 'b4369b_2c9ac189f44d45318984f0952b29da68~mv2.jpg', 'b4369b_dce1fe6785df47b6b82a2337e9c29a81~mv2.jpg', 'b4369b_09dc0d68d1944b629c63c55ccccd2c25~mv2.jpg', 'b4369b_aef2d6399b414c0a9604fc1a63c79d9d~mv2.jpg', 'b4369b_846275b568cc4ee68d3bb294cd5a5e5c~mv2.jpg', 'b4369b_5d26fa9324bc4b4995bc4b8a1d238b93~mv2.jpg'] },
+      { slug: 'vhv-insurance', title: 'VHV Insurance', scope: 'Project Management', location: 'İstanbul', building: 'GFY Plaza', gallery: ['b4369b_6ed751ced6d349408017c161032e7a61~mv2.jpg', 'b4369b_aec856f44562423d91b7a6a0c692c571~mv2.jpg', 'b4369b_e61e7f7e3d52400a85f614447978e18b~mv2.jpg', 'b4369b_046842bd036946a2b81d9eea44346d95~mv2.jpg', 'b4369b_2893b661897e49b88695dd27cff34d8c~mv2.jpg', 'b4369b_697ec69be1444b6493c9e949c477aa99~mv2.jpg', 'b4369b_77d566b9a2fc41c3bc1ed68884ede63c~mv2.jpg', 'b4369b_ccb76bb56ecf4f718ab5c341988fef72~mv2.jpg', 'b4369b_73ac3cc4031844159b6a79892d0b5b92~mv2.jpg', 'b4369b_f986ae92908a42a1a1fa5a252cfecd7c~mv2.jpg'] },
+      { slug: 'coface', title: 'Coface', scope: 'Project Management', location: 'İstanbul', building: 'Emaar Square', gallery: ['b4369b_203d98c8ad7b4165bfb61e6374f4289f~mv2.jpg', 'b4369b_72df5c597dd44ba6a08d62fe1461c00a~mv2.jpg', 'b4369b_81362425d5294f8a940307a6c99ec573~mv2.jpg', 'b4369b_d36034597db645459f4b7db9eb6776c6~mv2.jpg', 'b4369b_6b4e70e5be114d1284576ca877292e41~mv2.jpg', 'b4369b_380ed83b95f4431faab92f4d6cc7ae44~mv2.jpg', 'b4369b_136aba1a67f54cfcbef1bac0c3adc24d~mv2.jpg', 'b4369b_ecfc976a84ff4bdc9c676d310db9f758~mv2.jpg', 'b4369b_7643df033c69452cb752e59763985201~mv2.jpg'] },
+      { slug: 'gulf-insurance', title: 'Gulf Insurance', scope: 'Project Management', location: 'İstanbul', building: 'Cessas Plaza', gallery: ['b4369b_7f7f259aa0ea4ad2a9ef5ac7e9fe612b~mv2.jpg', 'b4369b_65b9be0bb38146d8bf3e1c8a2105a5ce~mv2.jpg', 'b4369b_2c01eaef30f648159064d0028420a0ba~mv2.jpg', 'b4369b_b4d006aa4f654710bef03bd15231cf52~mv2.jpg', 'b4369b_94ed2e9f59c648fc906773e97e8e0ead~mv2.jpg', 'b4369b_5407ac4188b04764bf3687be2c4ed15e~mv2.jpg', 'b4369b_6c65f28b52d041aaa68a42688e9d2c7a~mv2.jpg'] },
+      { slug: 'koc-finans', title: 'Koç Finans', scope: 'Project Management', location: 'İstanbul', building: 'Çamlıca İş Merkezi', gallery: ['b4369b_513ae84997e1491fa50af1ed6f14e5b2~mv2.jpg', 'b4369b_c7bdcf789022465c9897c1a5a8fad7b5~mv2.jpg', 'b4369b_8d610561486f46199d0b86fc8c1fa6fa~mv2.jpg', 'b4369b_62bacddb43694af7b77cf27bec7c5a4f~mv2.jpg', 'b4369b_2198ed162bbe47928811c7a017d857bf~mv2.jpg', 'b4369b_1550be58e3d949fc81012f9fb3cf52c6~mv2.jpg'] },
+      { slug: 'anadolu-hayat-emeklilik', title: 'Anadolu Hayat Emeklilik', scope: 'Project Management', location: 'İstanbul', building: 'Corporate Office', gallery: ['b4369b_e0bc9b7898b24dad8ad71a95d7d3b071~mv2.jpg', 'b4369b_5602f76fff3b4c5080249bdb2af732a1~mv2.jpg', 'b4369b_7ff37312e2774e988c68e9b5b0e34354~mv2.jpg', 'b4369b_57d2b2e8bbe44f37bccbfb656e881437~mv2.jpg', 'b4369b_7e3ab4bce2ac4581ada6ad00777f5815~mv2.jpg', 'b4369b_2445462bfe8843cc9125368c530d7466~mv2.jpg', 'b4369b_1c0243e23cb0481fbccc60e70307cd0e~mv2.jpg'] },
+      { slug: 'anadolu-hayat-rd-center', title: 'Anadolu Hayat CO-Working Space', scope: 'Project Management', location: 'İstanbul', building: 'İş Kule', gallery: ['b4369b_af31f69ca77b4876a2a6cb414f653711~mv2.jpg', 'b4369b_6152584279e34fc4967f64b18db66563~mv2.jpg', 'b4369b_90f6eea2413645a7befacfbd8ccee22e~mv2.jpg', 'b4369b_c2f9a897851e42e192b4466c2265d438~mv2.jpg', 'b4369b_5d08ad25e99d414b85611954cb3cf262~mv2.jpg', 'b4369b_af6be6ab47da4fef93c039a0dd8be45a~mv2.jpg', 'b4369b_ca7464f866ee41db8a19936cc783624f~mv2.jpg', 'b4369b_56a0478a105c4af6b820e9faacea5984~mv2.jpg', 'b4369b_71e8f3787694418f9a67bf05d7b32a2a~mv2.jpg', 'b4369b_1298a2aeb8a24797bf16bf4cb9092176~mv2.jpg'] },
+      { slug: 'anadolu-sigorta-ibm', title: 'Anadolu Sigorta Regional Offices', scope: 'Project Management', location: 'İstanbul', building: 'İzmir Mercer Plaza, Ankara Platin Tower, Antalya Hilton Plaza, İstanbul İş Kuleleri & Liberty Plaza', gallery: ['b4369b_11a6a3f9d99a4f9a8fd584228d95898d~mv2.jpg', 'b4369b_4d7b597254074a5fa40b7c6d55f0ebf7~mv2.jpg', 'b4369b_b32063c30bc046919e258d7ce9bc658b~mv2.jpg', 'b4369b_061fbada0e884f56b9477694017ab283~mv2.jpg', 'b4369b_766c8466fbdc473984b352161c8f8323~mv2.jpg'] },
+      { slug: 'anadolu-insurance-kbm', title: 'Anadolu Sigorta Regional Offices (Liberty)', scope: 'Project Management', location: 'İstanbul, Ankara, Antalya, İzmir', building: 'Liberty Plaza İstanbul', gallery: ['b4369b_3c882882437549ad8db278f53b6032e2~mv2.jpg'] },
+      { slug: 'ingrammicro', title: 'IngramMicro', scope: 'Project Management', location: 'İstanbul', building: 'Vadistanbul', gallery: ['b4369b_3ab20d553fa84e4abe315eb53beb5c55~mv2.jpg', 'b4369b_69b1f70ad87745468ddb0c87fca28f9f~mv2.jpg', 'b4369b_bf44d3ff731f4d619e012d1cf515471c~mv2.jpg', 'b4369b_309768e9ee1e466b92225098d3030f51~mv2.jpg', 'b4369b_5302345b780348baa93ec69f88348760~mv2.jpg', 'b4369b_369f88137dda41c995dc4e53a71e69a9~mv2.jpg', 'b4369b_9203b563613041fdb275c349edd3990c~mv2.jpg', 'b4369b_1a51240ce9f54f34a2cd8e24b97d6d0c~mv2.jpg', 'b4369b_629618ce0f5f461d9181e78b3db5f756~mv2.jpg', 'b4369b_5801f20688a049c0b91bcd94030a0f00~mv2.jpg'] },
+      { slug: 'cochlear', title: 'Cochlear', scope: 'Design & Project Management', location: 'İstanbul', building: 'Büyükhanlı Plaza', gallery: ['b4369b_12502765a9494a7189cc677789aaf46e~mv2.jpeg', 'b4369b_b6d062dc5b9843d4904716c231849a8d~mv2.jpeg', 'b4369b_09837e50af7c407594b5cf7e21fd2348~mv2.jpeg', 'b4369b_4602a8f4de6840659ec91acd21bf26a5~mv2.jpeg', 'b4369b_cc13f385d7dd4f74aa98719ee118c5c0~mv2.jpeg', 'b4369b_6d9610e68ccc4cc0817cb0812b0e0f9e~mv2.jpeg', 'b4369b_250e77dcaaf54a0e9fd1bba083da72d0~mv2.jpeg'] },
+      { slug: 'omsk-carbon', title: 'OMSK Carbon', scope: 'Project Management', location: 'İstanbul', building: 'Piazza Office', gallery: ['b4369b_b108428504bb41139831db9fa6b68164~mv2.jpg', 'b4369b_da9efa699a8c4601af7312545d340f91~mv2.jpg', 'b4369b_f8a39ebf5ebf4c3090d37d498101bf16~mv2.jpg', 'b4369b_1a30668d43524444a61e44b1446ffc3b~mv2.jpg', 'b4369b_469e2e75b4a1413fb8485be9c11eb60a~mv2.jpg', 'b4369b_0c157bbeacc44b6da058b36ad80cae14~mv2.jpg', 'b4369b_12683f741002448c9f3a0106b589fdb5~mv2.jpg'] },
+      { slug: 'esas-gayrimenkul', title: 'Esas Real Estate', scope: 'Design & Build', location: 'İstanbul', building: 'Esas Plaza', gallery: ['b4369b_869fcf6af7d94cf9a89c68de9e151bc0~mv2.jpg', 'b4369b_76a9659320864554905b6405636308c5~mv2.jpg', 'b4369b_71a618d14b6a4847b1a4292aca61626a~mv2.jpg', 'b4369b_a406e51abc53490786dc9862958119d2~mv2.jpg', 'b4369b_c4822c33db35479eb522748a45a94f79~mv2.jpg', 'b4369b_96ee60529fce4f9f9df0dd46b1b87279~mv2.jpg', 'b4369b_767a2ab634404315ad1b439110412a56~mv2.jpg', 'b4369b_3bd55595052141bc9d4baee425d574b1~mv2.jpg', 'b4369b_040cc2f5d7874d1db42588256ac9ec28~mv2.jpg'] },
+      { slug: 'ozersoylar', title: 'Özersoylar', scope: 'Project Management', location: 'İstanbul', building: 'Emaar Square Office', gallery: ['b4369b_d963ed1ef2ca47eaa7c2064adcb75785~mv2.jpg', 'b4369b_b6e0a2ca86f14c1d95273e95b156d6ae~mv2.jpg', 'b4369b_e89242a4d0b04bb9835dee689308e148~mv2.jpg', 'b4369b_570ec778d84a43adbb8fe227aeba0fe3~mv2.jpg', 'b4369b_76686f80510d4dc28dcf7fe486d41d7b~mv2.jpg', 'b4369b_39d033452df4446ab6d94f670a477201~mv2.jpg', 'b4369b_30b3bf41c147435abbd58824caedbbba~mv2.jpg', 'b4369b_51bcce539bdc46efaa083dd988c2ebdf~mv2.jpg', 'b4369b_84a37fff7cc743459f20e8145d70daf3~mv2.jpg'] },
+      { slug: 'oxford-university-press', title: 'Oxford University Press', scope: 'Project Management', location: 'İstanbul', building: 'Corporate Office', gallery: ['b4369b_526e071ec70a4cbfb5f415c9d5d32a61~mv2.jpg', 'b4369b_98b2df1eed8e4d60b784a100ac582ca8~mv2.jpg', 'b4369b_263dad4dca62488c90d279e0977b5e0b~mv2.jpg', 'b4369b_17821230fe894277859e3402273099c6~mv2.jpg', 'b4369b_1b47c9dc25c4442196e07385edcefb62~mv2.jpg', 'b4369b_842a38c9b19f40a992d58375bd7949b2~mv2.jpg', 'b4369b_6fafd51affeb4fbcb1dd4f3b2bca6c27~mv2.jpg'] },
+      { slug: 'kolektif-house', title: 'Kolektif House', scope: 'Project Management', location: 'İstanbul', building: 'Levent No:5', gallery: ['b4369b_e24f23659cda4ecf81f8f187a7bd34b0~mv2.jpg', 'b4369b_a506447c58dc4cabbb52c9749657faa3~mv2.jpg', 'b4369b_a20117314f7a4e4996fa3f1f423d6514~mv2.jpg', 'b4369b_4d04f018813848ac919dcfd3c04c88d0~mv2.jpg', 'b4369b_b26cea0145d74836adcf004c2c4c6c73~mv2.jpg', 'b4369b_ab922294fe4d45e6bd10438135d3c9b8~mv2.jpg', 'b4369b_1286bf376b5b46058fffe118c9854b46~mv2.jpg', 'b4369b_640189cd74524cb3b0b052ea047ee353~mv2.jpg', 'b4369b_f09c9a8ef7a144179e43bd319cc3099d~mv2.jpg', 'b4369b_07aad190ede64824ad708e167748c64e~mv2.jpg', 'b4369b_44d244e318c34ffcab9a1d19c6a0394a~mv2.jpg', 'b4369b_1a2262eeb8fe4d20ad3906eab5b36569~mv2.jpg'] }
+    ];
+
+    const CLIENTS = [
+      { name: 'Apple', domain: 'apple.com', logo: WIX_MEDIA + 'b4369b_049390b1908241e28e24ae7b343b8abd~mv2.png' },
+      { name: 'BASF', domain: 'basf.com', logo: WIX_MEDIA + 'b4369b_aca0ef9e05c346cabb4af79ae40ee0fb~mv2.png' },
+      { name: 'BAT', domain: 'bat.com', logo: WIX_MEDIA + 'b4369b_767ea8680aec4e469780aa67196373ee~mv2.png' },
+      { name: 'Beiersdorf', domain: 'beiersdorf.com', logo: WIX_MEDIA + 'b4369b_4b3e554da211461db1b1e051b8a49d09~mv2.png' },
+      { name: 'Stryker', domain: 'stryker.com', logo: WIX_MEDIA + 'b4369b_10f89b66bf9643808c1ee8b6f26aaa99~mv2.png' },
+      { name: 'ABB', domain: 'abb.com', logo: WIX_MEDIA + 'b4369b_6a58f81e97594752825bb23a4e77439f~mv2.png' },
+      { name: 'EnerjiSa', domain: 'enerjisa.com.tr', logo: WIX_MEDIA + 'b4369b_758ed53c30fc457ca1558e3f40066a8c~mv2.png' },
+      { name: 'Fortinet', domain: 'fortinet.com', logo: WIX_MEDIA + 'b4369b_b5aa20f2d794437380a1c322421ca71d~mv2.png' },
+      { name: 'Electrolux', domain: 'electrolux.com', logo: WIX_MEDIA + 'b4369b_cbbcb4d9e8ec4b138616ddc44adaab21~mv2.png' },
+      { name: 'Novo Nordisk', domain: 'novonordisk.com', logo: WIX_MEDIA + 'b4369b_e4bdce6adbdf4412973ca084b7c84720~mv2.png' },
+      { name: 'Mann+Hummel', domain: 'mann-hummel.com', logo: WIX_MEDIA + 'b4369b_6abb6a40153f482e8a3ec3566ed87683~mv2.png' },
+      { name: 'White & Case', domain: 'whitecase.com', logo: WIX_MEDIA + 'b4369b_7846692f65624882b0ba57bd16b9a869~mv2.png' },
+      { name: 'Atlas Copco', domain: 'atlascopco.com', logo: WIX_MEDIA + 'b4369b_b5c4251e36af44d187a1c1c9620d8039~mv2.png' },
+      { name: 'ThyssenKrupp', domain: 'thyssenkrupp.com', logo: WIX_MEDIA + 'b4369b_7a19be40d63e45efbf3bb221fb652dc6~mv2.png' },
+      { name: 'Sompo Insurance', domain: 'somposigorta.com.tr', logo: WIX_MEDIA + 'b4369b_4d1a10e81d594615897e7640ce6dccdf~mv2.png' },
+      { name: 'VHV Insurance', domain: 'vhv.de', logo: WIX_MEDIA + 'b4369b_e4f10f108e1c40c5a1b43a022b6cab2d~mv2.png' },
+      { name: 'Coface', domain: 'coface.com', logo: WIX_MEDIA + 'b4369b_7f3d328790104b168720dba1a46e65da~mv2.png' },
+      { name: 'Gulf Insurance', domain: 'gulfinsurance.com.tr', logo: WIX_MEDIA + 'b4369b_cced95174f174b7f8c0313aabd90e261~mv2.png' },
+      { name: 'Koç Finans', domain: 'kocfinans.com.tr', logo: WIX_MEDIA + 'b4369b_01c996a4e1454e7cbe2d6430a1ea2e27~mv2.png' },
+      { name: 'Anadolu Hayat', domain: 'anadoluhayat.com.tr', logo: WIX_MEDIA + 'b4369b_d87c336cddc9456787759aed256441aa~mv2.png' },
+      { name: 'Anadolu Sigorta', domain: 'anadolusigorta.com.tr', logo: WIX_MEDIA + 'b4369b_c6d125b0448446bbbc349c1d77eb9b2d~mv2.png' },
+      { name: 'IngramMicro', domain: 'ingrammicro.com', logo: WIX_MEDIA + 'b4369b_2b5e3400ac984fa8832ef8a444788679~mv2.png' },
+      { name: 'Cochlear', domain: 'cochlear.com', logo: WIX_MEDIA + 'b4369b_a2e81883bc4640c6a9ddbfc04b38fb86~mv2.png' },
+      { name: 'Esas Real Estate', domain: 'esas.com.tr', logo: WIX_MEDIA + 'b4369b_593932a5ff4e4194ad4adaf3c06d147b~mv2.png' },
+      { name: 'Oxford Univ. Press', domain: 'oup.com', logo: WIX_MEDIA + 'b4369b_d2f28a6239fd41179985d99c2d333ff4~mv2.png' },
+      { name: 'Kolektif House', domain: 'kolektifhouse.co', logo: WIX_MEDIA + 'b4369b_50edd288a8914652a048e90a1423e9f2~mv2.png' },
+      { name: 'OMSK Carbon', domain: 'omskcarbon.com', logo: WIX_MEDIA + 'b4369b_2b4c60f6e46b4f83a7aff14384d0f1d8~mv2.png' },
+      { name: 'Özersoylar', domain: 'ozersoylar.com', logo: WIX_MEDIA + 'b4369b_c28aca6ffa3643769d8fe2d466f65d72~mv2.png' },
+      { name: 'Client 29', domain: 'time-ist.com', logo: WIX_MEDIA + 'b4369b_d752ff28ab82453982d188ae5a45190b~mv2.png' },
+      { name: 'Client 30', domain: 'time-ist.com', logo: WIX_MEDIA + 'b4369b_97d9402a2fd142d4b362efc30dfc6d7c~mv2.png' },
+      { name: 'Client 31', domain: 'time-ist.com', logo: WIX_MEDIA + 'b4369b_f7d7c0252ec843d4863d09249a23833b~mv2.png' },
+      { name: 'Client 32', domain: 'time-ist.com', logo: WIX_MEDIA + 'b4369b_6e449097135a4b7b8f0cb89b7ee5ea95~mv2.png' },
+      { name: 'Client 33', domain: 'time-ist.com', logo: WIX_MEDIA + 'b4369b_96c15d7c6b0b44f28775a13a0325bc33~mv2.png' },
+      { name: 'Client 34', domain: 'time-ist.com', logo: WIX_MEDIA + 'b4369b_c619880486dd48a4be39da5d3f97fea9~mv2.png' },
+      { name: 'Client 35', domain: 'time-ist.com', logo: WIX_MEDIA + 'b4369b_c544df38e15348e0a140a967d7483fe5~mv2.png' },
+      { name: 'Client 36', domain: 'time-ist.com', logo: WIX_MEDIA + 'b4369b_f3cdf8f82cd243aebf46a8506601ff0b~mv2.png' },
+      { name: 'Client 37', domain: 'time-ist.com', logo: WIX_MEDIA + 'b4369b_79da6a2b74a24aefb2caa79af4f7c0cc~mv2.png' }
+    ];
+
+    const DESKIN_CLIENTS = [
+      { name: 'Adel', domain: 'adel.com.tr' },
+      { name: 'AgeSA', domain: 'agesa.com.tr' },
+      { name: 'Anadolu Sigorta', domain: 'anadolusigorta.com.tr' },
+      { name: 'Allianz', domain: 'allianz.com' },
+      { name: 'Armut', domain: 'armut.com' },
+      { name: 'Döhler', domain: 'doehler.com' },
+      { name: 'EnerjiSa', domain: 'enerjisa.com.tr' },
+      { name: 'Groupama', domain: 'groupama.com' },
+      { name: 'Limak', domain: 'limak.com.tr' },
+      { name: 'Mey Diageo', domain: 'diageo.com' },
+      { name: 'Sompo', domain: 'somposigorta.com.tr' },
+      { name: 'TÜBİTAK', domain: 'tubitak.gov.tr' },
+      { name: 'Türkiye Sigorta', domain: 'turkiyesigorta.com.tr' },
+      { name: 'VHV', domain: 'vhv.de' },
+      { name: 'WPP', domain: 'wpp.com' },
+      { name: 'Zorlu', domain: 'zorlu.com.tr' },
+      { name: 'Nestlé', domain: 'nestle.com' }
+    ];
+
+    const TESTIMONIALS = [
+      {
+        quote: "Time's efforts have enabled us to finish our project on time with success. They combined our requirements with the realities of the construction process and managed all stakeholders extraordinarily. They went beyond our expectations with their project management capabilities, know-how, sophisticated customer management approach and most importantly, with an accurate supplier management.",
+        author: 'GÖKHAN BİLGİÇ',
+        role: 'TNA Area Director · British American Tobacco'
+      },
+      {
+        quote: "Working with TIME gave us full transparency across budget, schedule, and design quality. Their proactive site governance ensured a seamless handover with zero disruption to our operations.",
+        author: 'Regional Facilities Lead',
+        role: 'Global Healthcare & MedTech · Dubai'
+      },
+      {
+        quote: "From early feasibility through final relocation, TIME aligned our leadership vision with practical workplace execution. Every milestone was delivered with precision.",
+        author: 'Head of Corporate Real Estate',
+        role: 'Energy & Infrastructure · Ankara'
+      },
+      {
+        quote: "Their technical due diligence report empowered our executive board to make a confident, data-driven leasing decision while significantly reducing unforeseen fit-out risks.",
+        author: 'Operations Director',
+        role: 'Financial Services · İstanbul'
+      },
+      {
+        quote: "TIME coordinated international design teams, local contractors, and strict brand compliance standards effortlessly. The result exceeded our expectations on every metric.",
+        author: 'Workplace Experience Manager',
+        role: 'Technology & Innovation · İstanbul'
+      },
+      {
+        quote: "A reliable, detail-oriented partner that understands both the architectural intent and the commercial realities of corporate construction projects.",
+        author: 'Country Managing Partner',
+        role: 'Industrial & Manufacturing · İstanbul'
+      }
+    ];
+
+    const PHASES = [
+      {
+        num: '01',
+        title_en: 'Project Management',
+        title_tr: 'Proje Yönetimi',
+        sub_en: 'Transforming Workplace · Delivering Excellence',
+        sub_tr: 'Çalışma Alanını Dönüştürüyoruz · Mükemmellik',
+        desc_en: 'We manage planning, new building, organization, relocation, control and coordination processes in office change projects.',
+        desc_tr: 'Ofis değişim süreçlerinde planlama, yeni bina, organizasyon, taşınma, kontrol ve koordinasyon süreçlerini yönetiyoruz.',
+        bullets_en: ['Schedule & Budget Control', 'Tender & Stakeholder Governance', 'Handover & Relocation'],
+        bullets_tr: ['Takvim ve Bütçe Kontrolü', 'İhale ve Paydaş Yönetimi', 'Teslim ve Taşınma Süreci'],
+        route: 'what-we-do'
+      },
+      {
+        num: '02',
+        title_en: 'Workplace Strategies',
+        title_tr: 'Çalışma Alanı Stratejileri',
+        sub_en: 'People · Workflow · Growth',
+        sub_tr: 'İnsan · İş Akışı · Büyüme',
+        desc_en: 'We analyze your work flow and work patterns to implement strategies aligned with your corporate goals and future growth.',
+        desc_tr: 'İş akışlarınızı ve çalışma alışkanlıklarınızı analiz ederek kurum hedeflerinize özel verimli mekan stratejileri geliştiriyoruz.',
+        bullets_en: ['Workflow & Occupancy Analysis', 'Focus Group Workshops', 'Hybrid Space Planning'],
+        bullets_tr: ['İş Akışı ve Doluluk Analizi', 'Odak Grup Çalıştayları', 'Hibrit Mekan Planlaması'],
+        route: 'what-we-do'
+      },
+      {
+        num: '03',
+        title_en: 'Technical Due Diligence',
+        title_tr: 'Teknik Durum Tespiti',
+        sub_en: 'Data-Driven Leasing Decisions',
+        sub_tr: 'Veri Odaklı Kiralama Kararları',
+        desc_en: 'Comprehensive technical reports that enable data-driven decisions during office leasing and acquisition processes.',
+        desc_tr: 'Ofis kiralama ve satın alma süreçlerinde veri odaklı karar almanızı sağlayan kapsamlı teknik raporlar sunuyoruz.',
+        bullets_en: ['MEP & Building Assessment', 'Fit-Out Feasibility', 'CapEx & Risk Analysis'],
+        bullets_tr: ['MEP ve Bina Değerlendirme', 'Fit-Out Fizibilitesi', 'CapEx ve Risk Analizi'],
+        route: 'what-we-do'
+      },
+      {
+        num: '04',
+        title_en: 'desk-in',
+        title_tr: 'desk-in',
+        sub_en: 'Making Hybrid Work Easier',
+        sub_tr: 'Hibrit Çalışmayı Kolaylaştırır',
+        desc_en: 'A sophisticated workspace reservation and management application that empowers organizations to manage hybrid work models.',
+        desc_tr: 'Kurumların hibrit çalışma modelini verimli şekilde yönetmesini sağlayan akıllı masa rezervasyon ve ofis yönetim uygulaması.',
+        bullets_en: ['Smart Desk Reservation', 'Floor Plan Analytics', '17+ Enterprise Clients'],
+        bullets_tr: ['Akıllı Masa Rezervasyonu', 'Kat Planı Analitiği', '17+ Kurumsal Müşteri'],
+        route: 'desk-in'
+      }
+    ];
+
+    const i18n = {
+      en: {
+        'menu.index': 'Navigation Index',
+        'nav.home': 'Home',
+        'nav.who': 'Who We Are',
+        'nav.what': 'What We Do',
+        'nav.projects': 'Projects',
+        'nav.clients': 'Clients',
+        'nav.contact': 'Contact',
+        'home.scroll': 'Scroll to Advance',
+        'home.know_kicker': 'Get to Know Us',
+        'home.who_lead': 'We focus on value adding services to businesses during workspace design, construction, and relocation projects. We are experts on managing scope, budget, and time.',
+        'home.who_body': "It's the relationships we've built with our clients that make everything possible. We align business needs and priorities with senior sponsors' vision while integrating employees' needs.",
+        'method.kicker': 'How We Deliver // From Shell to Handover',
+        'method.s1.tag': 'Initiation',
+        'method.s1.title': 'Align & Scope',
+        'method.s1.desc': 'Preliminary budgets, realistic master schedules, and executive stakeholder alignment before design starts.',
+        'method.s2.tag': 'Planning',
+        'method.s2.title': 'Design & Tender',
+        'method.s2.desc': 'Focus group feedback, complete technical drawings, and transparent contractor tender governance.',
+        'method.s3.tag': 'Execution',
+        'method.s3.title': 'Site Governance',
+        'method.s3.desc': 'Single-point coordination across architectural, MEP, and IT trades with strict QA/QC and cost control.',
+        'method.s4.tag': 'Completion',
+        'method.s4.title': 'Smooth Handover',
+        'method.s4.desc': 'Testing, commissioning, defect-free delivery, and seamless employee relocation with zero disruption.',
+        'wwd.lead': 'We focus on value adding services to businesses during workspace design, construction, and relocation projects — managing scope, budget, and time with precision.',
+        'wwd.scope_label': 'Scope',
+        'wwd.pm.desc': "We manage planning, new building, organization, relocation, control and coordination processes in office change processes. We meticulously manage and finalize projects while assuring deadlines are met and cost plans aren't overrun.",
+        'wwd.ws.desc': "We analyze your work flow and your work patterns, determine and implement strategies specific to your institution's business goals. We create office spaces that enables reaching business goals faster and allows workforce growth.",
+        'wwd.tdd.desc': 'We provide you comprehensive reports that enable data-driven decisions in office leasing and purchasing processes. We determine the right solution that overlaps with your corporate goals and cost plans.',
+        'home.services_kicker': 'Expertise',
+        'home.services_title': 'Our Services',
+        'home.sel_kicker': 'Portfolio Index',
+        'home.sel_title': 'Selected Projects',
+        'home.served_kicker': 'Trusted By Global Brands',
+        'home.served_title': 'We Proudly Served',
+        'srv.pm.title': 'Project Management',
+        'srv.pm.desc': "We manage planning, new building, organization, relocation, control and coordination processes in office change processes while assuring deadlines are met and cost plans aren't overrun.",
+        'srv.ws.title': 'Workplace Strategies',
+        'srv.ws.desc': "We analyze your work flow and work patterns, determine and implement strategies specific to your institution's business goals to create spaces that enable faster growth.",
+        'srv.tdd.title': 'Technical Due Diligence',
+        'srv.tdd.desc': 'We provide comprehensive reports that enable data-driven decisions in office leasing and purchasing processes, aligned with corporate goals and cost plans.',
+        'btn.more': 'More Info',
+        'btn.more_detail': 'More',
+        'btn.readmore': 'Read More',
+        'btn.view_project': 'View Project',
+        'btn.view_all_projects': 'View All 36 Projects',
+        'btn.all_clients': 'All Clients',
+        'btn.send': 'Send',
+        'btn.back_projects': 'Back to Projects',
+        'btn.inquire_similar': 'Inquire About a Similar Project →',
+        'pd.specs': 'Project Specifications',
+        'pd.overview': 'Project Overview',
+        'pd.gallery': 'Project Gallery — Click any image to enlarge',
+        'contact.kicker': 'Get in Touch',
+        'contact.title': 'What can we accomplish together?',
+        'contact.subtitle': "Let's talk about solutions we have developed specifically for you."
+      },
+      tr: {
+        'menu.index': 'Navigasyon İndeksi',
+        'nav.home': 'Ana Sayfa',
+        'nav.who': 'Biz Kimiz',
+        'nav.what': 'Ne Yapıyoruz',
+        'nav.projects': 'Projeler',
+        'nav.clients': 'Müşteriler',
+        'nav.contact': 'İletişim',
+        'home.scroll': 'İlerlemek İçin Kaydırın',
+        'home.know_kicker': 'Bizi Tanıyın',
+        'home.who_lead': 'Çalışma alanı tasarımı, inşaatı ve taşınma projelerinde işletmelere katma değer sağlayan hizmetlere odaklanıyoruz. Kapsam, bütçe ve zaman yönetiminde uzmanız.',
+        'home.who_body': 'Her şeyi mümkün kılan, müşterilerimizle kurduğumuz güçlü ilişkilerdir. Üst yönetim vizyonunu çalışan ihtiyaçlarıyla uyumlu hale getiriyoruz.',
+        'method.kicker': 'Teslim Metodolojimiz // Kabuktan Anahtar Teslime',
+        'method.s1.tag': 'Başlangıç',
+        'method.s1.title': 'Kapsam ve Uyum',
+        'method.s1.desc': 'Tasarım başlamadan önce ön bütçeler, gerçekçi ana iş programları ve üst yönetim hizalaması.',
+        'method.s2.tag': 'Planlama',
+        'method.s2.title': 'Tasarım ve İhale',
+        'method.s2.desc': 'Odak grup geri bildirimleri, eksiksiz uygulama projeleri ve şeffaf yüklenici ihale yönetimi.',
+        'method.s3.tag': 'Uygulama',
+        'method.s3.title': 'Saha Yönetimi',
+        'method.s3.desc': 'Mimari, MEP ve IT disiplinlerinde tek noktadan koordinasyon, sıkı kalite ve maliyet kontrolü.',
+        'method.s4.tag': 'Tamamlama',
+        'method.s4.title': 'Sorunsuz Teslim',
+        'method.s4.desc': 'Test, devreye alma, eksiksiz teslimat ve iş sürekliliğini bozmayan çalışan taşınma süreci.',
+        'wwd.lead': 'Çalışma alanı tasarımı, inşaatı ve taşınma projelerinde işletmelere katma değer sağlayan hizmetlere odaklanıyor; kapsam, bütçe ve zamanı hassasiyetle yönetiyoruz.',
+        'wwd.scope_label': 'Kapsam',
+        'wwd.pm.desc': 'Ofis değişim süreçlerinde planlama, yeni bina, organizasyon, taşınma, kontrol ve koordinasyon süreçlerini yönetiyoruz. Teslim tarihlerine uyulmasını ve bütçe planlarının aşılmamasını sağlayarak projeleri titizlikle sonuçlandırıyoruz.',
+        'wwd.ws.desc': 'İş akışlarınızı ve çalışma alışkanlıklarınızı analiz ediyor, kurumunuzun iş hedeflerine özel stratejiler belirleyip uyguluyoruz. İş hedeflerine daha hızlı ulaşmayı ve iş gücü büyümesini destekleyen ofis alanları oluşturuyoruz.',
+        'wwd.tdd.desc': 'Ofis kiralama ve satın alma süreçlerinde veri odaklı kararlar almanızı sağlayan kapsamlı raporlar sunuyoruz. Kurumsal hedefleriniz ve maliyet planlarınızla örtüşen en doğru çözümü belirliyoruz.',
+        'home.services_kicker': 'Uzmanlık',
+        'home.services_title': 'Hizmetlerimiz',
+        'home.sel_kicker': 'Portfolyo İndeksi',
+        'home.sel_title': 'Seçilmiş Projeler',
+        'home.served_kicker': 'Küresel Markaların Güveni',
+        'home.served_title': 'Hizmet Verdiğimiz Markalar',
+        'srv.pm.title': 'Proje Yönetimi',
+        'srv.pm.desc': 'Ofis değişim süreçlerinde planlama, yeni bina, organizasyon, taşınma, kontrol ve koordinasyon süreçlerini zaman ve bütçe sınırları içinde titizlikle yönetiyoruz.',
+        'srv.ws.title': 'Çalışma Alanı Stratejileri',
+        'srv.ws.desc': 'İş akışlarınızı ve çalışma alışkanlıklarınızı analiz ederek kurum hedeflerinize özel, büyümeyi destekleyen ofis stratejileri oluşturuyoruz.',
+        'srv.tdd.title': 'Teknik Durum Tespiti',
+        'srv.tdd.desc': 'Ofis kiralama ve satın alma süreçlerinde veri odaklı karar almanızı sağlayan kapsamlı teknik inceleme raporları sunuyoruz.',
+        'btn.more': 'Detaylı Bilgi',
+        'btn.more_detail': 'Daha Fazla',
+        'btn.readmore': 'Devamını Oku',
+        'btn.view_project': 'Projeyi İncele',
+        'btn.view_all_projects': '36 Projenin Tümünü Gör',
+        'btn.all_clients': 'Tüm Müşteriler',
+        'btn.send': 'Gönder',
+        'btn.back_projects': 'Projelere Dön',
+        'btn.inquire_similar': 'Benzer Proje İçin İletişime Geç →',
+        'pd.specs': 'Proje Künyesi',
+        'pd.overview': 'Proje Özeti',
+        'pd.gallery': 'Proje Galerisi — Büyütmek için tıklayın',
+        'contact.kicker': 'İletişime Geçin',
+        'contact.title': 'Birlikte neler başarabiliriz?',
+        'contact.subtitle': 'Size özel geliştirdiğimiz çözümleri konuşalım.'
+      }
+    };
+
+    const WWD_SCOPES = {
+      pm: {
+        en: [
+          'Rental Process Support',
+          'Technical Infrastructure Assessment',
+          'Building Condition Analysis',
+          'Needs Renewal Reports',
+          'Project management',
+          'Comprehensive Project Management',
+          'Communication Management',
+          'Risk management',
+          'Cost Management',
+          'Auction Management',
+          'Moving Planning',
+          'Moving Management',
+          'Moving Coordination',
+          'Moving Company Tenders',
+          'Monitoring and Reporting',
+          'Progress Report'
+        ],
+        tr: [
+          'Kiralama Süreci Desteği',
+          'Teknik Altyapı Değerlendirmesi',
+          'Bina Durum Analizi',
+          'İhtiyaç Yenileme Raporları',
+          'Proje Yönetimi',
+          'Kapsamlı Proje Yönetimi',
+          'İletişim Yönetimi',
+          'Risk Yönetimi',
+          'Maliyet Yönetimi',
+          'İhale Yönetimi',
+          'Taşınma Planlaması',
+          'Taşınma Yönetimi',
+          'Taşınma Koordinasyonu',
+          'Taşınma Firması İhaleleri',
+          'İzleme ve Raporlama',
+          'İlerleme Raporu'
+        ]
+      },
+      ws: {
+        en: [
+          'Existing Office Space Analysis',
+          'Office Space Strategies Consultancy',
+          'Architectural Planning Management',
+          'Employee Workshops',
+          'Best Practice Survey',
+          'Determination of needs program',
+          'Project Stakeholder Management',
+          'Application Consultancy',
+          'Result Analysis'
+        ],
+        tr: [
+          'Mevcut Ofis Alanı Analizi',
+          'Ofis Alanı Stratejileri Danışmanlığı',
+          'Mimari Planlama Yönetimi',
+          'Çalışan Çalıştayları',
+          'En İyi Uygulama Araştırması',
+          'İhtiyaç Programının Belirlenmesi',
+          'Proje Paydaş Yönetimi',
+          'Uygulama Danışmanlığı',
+          'Sonuç Analizi'
+        ]
+      },
+      tdd: {
+        en: [
+          'Technical Assessment Reports',
+          'Environmental Assessment Report',
+          'Architectural Review',
+          'Investigation of Electrical Systems',
+          'Investigation of Mechanical Systems',
+          'Investment Requirement Analysis',
+          'Static Earthquake Resistance Report'
+        ],
+        tr: [
+          'Teknik Değerlendirme Raporları',
+          'Çevresel Değerlendirme Raporu',
+          'Mimari İnceleme',
+          'Elektrik Sistemlerinin İncelenmesi',
+          'Mekanik Sistemlerin İncelenmesi',
+          'Yatırım Gereksinimi Analizi',
+          'Statik Deprem Dayanım Raporu'
+        ]
+      }
+    };
+
+    function renderWhatWeDoScopes() {
+      const renderList = (elId, items) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = items.map((item) => `
+          <div class="border-b border-hairline py-3.5 sm:odd:pr-6 sm:even:pl-6 sm:even:border-l flex items-baseline gap-3">
+            <span class="text-muted/65 shrink-0">—</span>
+            <span class="text-sm engraved-sub leading-snug">${item}</span>
+          </div>
+        `).join('');
+      };
+      renderList('wwd-pm-scope', WWD_SCOPES.pm[currentLang]);
+      renderList('wwd-ws-scope', WWD_SCOPES.ws[currentLang]);
+      renderList('wwd-tdd-scope', WWD_SCOPES.tdd[currentLang]);
+    }
+
+    let currentLang = 'en';
+    let currentRoute = 'home';
+    let isMenuOpen = false;
+    let currentFilter = 'all';
+    let currentProjectView = 'grid';
+    let activePhase = 0;
+    let prevPhase = 0;
+    let targetScrollProgress = 0;
+    let smoothScrollProgress = 0;
+    let currentProjectSlug = null;
+    let currentHomePreviewSlug = PROJECTS[0].slug;
+    let currentLightboxIndex = 0;
+    let currentTestimonialIdx = 0;
+
+    // 4-Video Roller Scrubbing + 0.65x Auto-Play State
+    let lastInteractionAt = performance.now() - 1500;
+    let controlMode = 'idle'; // 'scrub' | 'idle'
+    let targetTimeline = 0;   // 0.0 -> 3.999 across 4 videos
+    let smoothTimeline = 0;
+    let lastSeekCommitAt = 0;
+    const IDLE_THRESHOLD_MS = 1200;
+    const AUTOPLAY_RATE = 0.65;
+    const clockVideos = [];
+
+    function photoLabel(count) {
+      return currentLang === 'tr' ? `${count} Fotoğraf` : `${count} ${count === 1 ? 'Photo' : 'Photos'}`;
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang] && i18n[currentLang][key]) {
+          el.textContent = i18n[currentLang][key];
+        }
+      });
+      const menuLabel = document.getElementById('menu-btn-label');
+      if (menuLabel) {
+        menuLabel.textContent = isMenuOpen
+          ? (currentLang === 'tr' ? 'KAPAT' : 'CLOSE')
+          : (currentLang === 'tr' ? 'MENÜ' : 'MENU');
+      }
+      renderPhase(activePhase);
+      renderHomeSelectedProjects();
+      renderProjects();
+      renderWhatWeDoScopes();
+      if (currentRoute === 'project-detail' && currentProjectSlug) {
+        openProjectDetail(currentProjectSlug, false);
+      }
+    }
+
+    /* MENU & NAVIGATION */
+    function openMenu() {
+      isMenuOpen = true;
+      document.getElementById('menu-overlay').classList.add('open');
+      const btn = document.getElementById('menu-btn');
+      btn.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      document.getElementById('menu-btn-label').textContent = currentLang === 'tr' ? 'KAPAT' : 'CLOSE';
+    }
+
+    function closeMenu() {
+      isMenuOpen = false;
+      document.getElementById('menu-overlay').classList.remove('open');
+      const btn = document.getElementById('menu-btn');
+      btn.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      document.getElementById('menu-btn-label').textContent = currentLang === 'tr' ? 'MENÜ' : 'MENU';
+    }
+
+    function navigateTo(route) {
+      currentRoute = route;
+      closeMenu();
+      closeDrawer();
+      document.querySelectorAll('.page-view').forEach((sec) => {
+        sec.classList.toggle('active', sec.getAttribute('data-view') === route);
+      });
+      window.scrollTo(0, 0);
+      if (route === 'home') {
+        handleHomeScroll(true);
+      }
+    }
+
+    /* PHASE RENDER (Seamless Invisible Video Crossfade & Editorial Wing Sync) */
+    function renderPhase(idx, options = {}) {
+      const nextIdx = Math.max(0, Math.min(PHASES.length - 1, idx));
+      const changed = nextIdx !== activePhase;
+      prevPhase = activePhase;
+      activePhase = nextIdx;
+      const p = PHASES[activePhase];
+
+      document.querySelectorAll('.clock-phase-slide').forEach((slide, i) => {
+        slide.classList.remove('is-active', 'is-prev');
+        if (i === activePhase) {
+          slide.classList.add('is-active');
+        } else if (changed && i === prevPhase) {
+          slide.classList.add('is-prev');
+        }
+      });
+
+      if (changed && prevPhase !== activePhase) {
+        const outgoingIdx = prevPhase;
+        const outVid = clockVideos[outgoingIdx];
+        if (outVid && !outVid.paused) outVid.pause();
+        setTimeout(() => {
+          if (outgoingIdx !== activePhase) {
+            const outSlide = document.querySelector(`.clock-phase-slide[data-slide="${outgoingIdx}"]`);
+            if (outSlide) outSlide.classList.remove('is-prev');
+          }
+        }, 280);
+      }
+
+      if (options.startIdlePlay) {
+        const incomingVid = clockVideos[activePhase];
+        if (incomingVid && incomingVid.readyState >= 1) {
+          try {
+            incomingVid.currentTime = 0;
+            incomingVid.playbackRate = AUTOPLAY_RATE;
+            const playP = incomingVid.play();
+            if (playP && typeof playP.catch === 'function') playP.catch(() => {});
+          } catch (err) {}
+        }
+      }
+
+      const leftCard = document.getElementById('stage-left-card');
+      const rightCard = document.getElementById('stage-right-card');
+
+      const updateTexts = () => {
+        const ghost = document.getElementById('stage-ghost-num');
+        const mobNum = document.getElementById('stage-mobile-num');
+        const title = document.getElementById('stage-phase-title');
+        const sub = document.getElementById('stage-phase-subtitle');
+        const desc = document.getElementById('stage-phase-desc');
+        const descMob = document.getElementById('stage-phase-desc-mobile');
+        const bullets = document.getElementById('stage-phase-bullets');
+        const cta = document.getElementById('stage-phase-cta');
+        const ctaMob = document.getElementById('stage-phase-cta-mobile');
+
+        if (ghost) ghost.textContent = p.num;
+        if (mobNum) mobNum.textContent = `${p.num} / 04`;
+        if (title) title.textContent = currentLang === 'tr' ? p.title_tr : p.title_en;
+        if (sub) sub.textContent = currentLang === 'tr' ? p.sub_tr : p.sub_en;
+        const dText = currentLang === 'tr' ? p.desc_tr : p.desc_en;
+        if (desc) desc.textContent = dText;
+        if (descMob) descMob.textContent = dText;
+        if (bullets) {
+          const list = currentLang === 'tr' ? p.bullets_tr : p.bullets_en;
+          bullets.innerHTML = list.map((b) => `<li>— ${b}</li>`).join('');
+        }
+        if (cta) cta.setAttribute('data-route', p.route);
+        if (ctaMob) ctaMob.setAttribute('data-route', p.route);
+      };
+
+      if (changed && leftCard && rightCard) {
+        leftCard.classList.add('is-switching');
+        rightCard.classList.add('is-switching');
+        setTimeout(() => {
+          updateTexts();
+          leftCard.classList.remove('is-switching');
+          rightCard.classList.remove('is-switching');
+        }, 150);
+      } else {
+        updateTexts();
+      }
+
+      document.querySelectorAll('.phase-ind-btn').forEach((btn, i) => {
+        if (i === activePhase) {
+          btn.className = 'phase-ind-btn font-mono text-[11px] tabular text-ink font-medium border-r-2 border-ink pr-2.5 py-0.5 transition-all cursor-pointer';
+        } else {
+          btn.className = 'phase-ind-btn font-mono text-[11px] tabular text-muted hover:text-ink border-r border-transparent pr-2.5 py-0.5 transition-all cursor-pointer';
+        }
+      });
+
+      document.querySelectorAll('.phase-ind-mob').forEach((btn, i) => {
+        if (i === activePhase) {
+          btn.className = 'phase-ind-mob font-mono text-[11px] tabular text-ink font-medium border-b-2 border-ink pb-0.5 transition-all cursor-pointer';
+        } else {
+          btn.className = 'phase-ind-mob font-mono text-[11px] tabular text-muted hover:text-ink border-b border-transparent pb-0.5 transition-all cursor-pointer';
+        }
+      });
+    }
+
+    function handleHomeScroll(isInitialBoot = false) {
+      if (currentRoute !== 'home') return;
+      const track = document.getElementById('home-scroll-track');
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const totalScrollable = Math.max(1, track.offsetHeight - (window.innerHeight - 68));
+      const scrolled = Math.max(0, Math.min(totalScrollable, -rect.top + 68));
+      targetScrollProgress = scrolled / totalScrollable;
+
+      if (!isInitialBoot) {
+        lastInteractionAt = performance.now();
+        controlMode = 'scrub';
+        targetTimeline = Math.min(3.999, Math.max(0, targetScrollProgress * 4));
+        clockVideos.forEach((v) => {
+          if (v && !v.paused) v.pause();
+        });
+      }
+    }
+
+    /* 4-VIDEO ROLLER SCRUBBING (FORWARD & REWIND) + 0.25x CONTINUOUS AUTO-PLAY */
+    function initClockVideoEngine() {
+      for (let i = 0; i < 4; i++) {
+        const vid = document.getElementById(`clock-video-${i}`);
+        if (vid) {
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.loop = false;
+          vid.playbackRate = AUTOPLAY_RATE;
+          vid.classList.remove('opacity-0');
+          clockVideos.push(vid);
+        }
+      }
+
+      let lastFrame = performance.now();
+      function tick(now) {
+        const dt = Math.min(100, now - lastFrame);
+        lastFrame = now;
+
+        if (currentRoute === 'home' && !isMenuOpen) {
+          const track = document.getElementById('home-scroll-track');
+          const inHeroView = track ? (track.getBoundingClientRect().bottom > window.innerHeight * 0.45) : true;
+          const isIdle = (now - lastInteractionAt) >= IDLE_THRESHOLD_MS;
+
+          if (inHeroView && isIdle) {
+            if (controlMode !== 'idle') {
+              controlMode = 'idle';
+              const activeVid = clockVideos[activePhase];
+              if (activeVid && activeVid.readyState >= 2) {
+                if (activeVid.ended) activeVid.currentTime = 0;
+                activeVid.playbackRate = AUTOPLAY_RATE;
+                const p = activeVid.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+              }
+            }
+
+            const activeVid = clockVideos[activePhase];
+            const hasVideo = activeVid && activeVid.readyState >= 2 && Number.isFinite(activeVid.duration) && activeVid.duration > 0;
+
+            if (hasVideo) {
+              if (Math.abs(activeVid.playbackRate - AUTOPLAY_RATE) > 0.01) activeVid.playbackRate = AUTOPLAY_RATE;
+              if (activeVid.paused && !activeVid.ended) {
+                const p = activeVid.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+              }
+              const localRatio = Math.min(0.999, activeVid.currentTime / activeVid.duration);
+              smoothTimeline = activePhase + localRatio;
+              targetTimeline = smoothTimeline;
+              smoothScrollProgress = smoothTimeline / 4;
+
+              if (activeVid.ended || activeVid.currentTime >= activeVid.duration - 0.06) {
+                const nextPhase = (activePhase + 1) % PHASES.length;
+                smoothTimeline = nextPhase;
+                targetTimeline = nextPhase;
+                renderPhase(nextPhase, { startIdlePlay: true });
+              }
+            } else {
+              // 40s per phase auto-advance fallback if video stream is still buffering
+              smoothTimeline = (smoothTimeline + (dt / 40000)) % PHASES.length;
+              targetTimeline = smoothTimeline;
+              smoothScrollProgress = smoothTimeline / 4;
+              const fallbackPhase = Math.floor(smoothTimeline);
+              if (fallbackPhase !== activePhase) renderPhase(fallbackPhase);
+            }
+          } else if (controlMode === 'scrub') {
+            // Smooth roller forward & rewind scrubbing across 0 -> 4
+            smoothTimeline += (targetTimeline - smoothTimeline) * 0.14;
+            if (Math.abs(targetTimeline - smoothTimeline) < 0.0005) smoothTimeline = targetTimeline;
+            smoothScrollProgress = smoothTimeline / 4;
+
+            const desiredPhase = Math.min(3, Math.max(0, Math.floor(smoothTimeline)));
+            if (desiredPhase !== activePhase) renderPhase(desiredPhase);
+
+            const activeVid = clockVideos[activePhase];
+            if (activeVid && activeVid.readyState >= 1 && Number.isFinite(activeVid.duration) && activeVid.duration > 0) {
+              if (!activeVid.paused) activeVid.pause();
+              const localProgress = Math.min(0.998, Math.max(0, smoothTimeline - activePhase));
+              const targetSec = localProgress * activeVid.duration;
+              if (!activeVid.seeking && Math.abs(activeVid.currentTime - targetSec) > 0.018 && (now - lastSeekCommitAt) > 22) {
+                activeVid.currentTime = targetSec;
+                lastSeekCommitAt = now;
+              }
+            }
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* FRAMELESS WHITE CLOCK */
+    function initClock() {
+      const ticksGroup = document.getElementById('clock-ticks');
+      if (ticksGroup) {
+        let svgHtml = '';
+        for (let i = 0; i < 60; i++) {
+          const angle = i * 6;
+          const isHour = i % 5 === 0;
+          const isQuarter = i % 15 === 0;
+          const rOuter = 192;
+          const rInner = isQuarter ? 168 : (isHour ? 174 : 183);
+          const strokeW = isQuarter ? 2.4 : (isHour ? 1.6 : 0.9);
+          const opacity = isHour ? 0.96 : 0.55;
+          svgHtml += `<line x1="200" y1="${200 - rOuter}" x2="200" y2="${200 - rInner}" stroke="#FFFFFF" stroke-width="${strokeW}" stroke-linecap="round" opacity="${opacity}" transform="rotate(${angle} 200 200)" />`;
+        }
+        ticksGroup.innerHTML = svgHtml;
+      }
+
+      const hHand = document.getElementById('clock-hour');
+      const mHand = document.getElementById('clock-minute');
+      const sHand = document.getElementById('clock-second');
+
+      function updateHands() {
+        const now = new Date();
+        const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+        const progressHours = 1 + smoothTimeline;
+        const hourDeg = (progressHours % 12) * 30;
+        const minDeg = (progressHours % 1) * 360;
+
+        if (sHand) sHand.setAttribute('transform', `rotate(${sec * 6} 200 200)`);
+        if (mHand) mHand.setAttribute('transform', `rotate(${minDeg} 200 200)`);
+        if (hHand) hHand.setAttribute('transform', `rotate(${hourDeg} 200 200)`);
+        requestAnimationFrame(updateHands);
+      }
+      requestAnimationFrame(updateHands);
+    }
+
+    /* AUTONOMOUS ARCHITECTURAL CANVAS */
+    function initBlueprintCanvas() {
+      const canvas = document.getElementById('blueprint-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, t = 0;
+
+      function resize() {
+        w = canvas.width = canvas.parentElement.offsetWidth;
+        h = canvas.height = canvas.parentElement.offsetHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function draw() {
+        t += 0.003;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(20, 20, 20, 0.045)';
+        ctx.lineWidth = 1;
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * 0.48;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR * 1.12, t, t + Math.PI * 0.6);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR * 1.18, -t * 0.8 + 1.2, -t * 0.8 + 2.4);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(w, cy);
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, h);
+        ctx.stroke();
+
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    /* HOME SELECTED PROJECTS */
+    function renderHomeSelectedProjects() {
+      const container = document.getElementById('home-selected-list');
+      if (!container) return;
+      const top12 = PROJECTS.slice(0, 12);
+      const viewLabel = i18n[currentLang]['btn.view_project'];
+      container.innerHTML = top12.map((p, idx) => `
+        <button type="button" data-slug="${p.slug}"
+          onmouseenter="updateHomePreview('${p.slug}')"
+          onclick="openProjectDrawer('${p.slug}')"
+          class="w-full py-4 sm:py-5 flex items-center justify-between gap-4 text-left group cursor-pointer hover:pl-2 transition-all">
+          <div class="flex items-baseline gap-4 min-w-0">
+            <span class="font-mono text-[11px] text-muted tabular">${String(idx + 1).padStart(2, '0')}</span>
+            <div class="truncate">
+              <div class="text-xl sm:text-2xl font-light engraved-heading truncate">${p.title}</div>
+              <div class="font-mono text-[10px] tracking-[0.14em] uppercase engraved-sub truncate">${p.location} · ${p.building}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="hidden sm:inline font-mono text-[10px] tracking-[0.18em] uppercase text-muted group-hover:text-ink transition-colors">${viewLabel}</span>
+            <span class="font-mono text-xs text-muted group-hover:text-ink transition-colors">→</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function updateHomePreview(slug) {
+      const p = PROJECTS.find((x) => x.slug === slug);
+      if (!p) return;
+      currentHomePreviewSlug = slug;
+      const img = document.getElementById('home-hover-preview-img');
+      const title = document.getElementById('home-hover-preview-title');
+      const loc = document.getElementById('home-hover-preview-loc');
+      if (img) img.src = WIX_BASE + p.gallery[0];
+      if (title) title.textContent = p.title;
+      if (loc) loc.textContent = `${p.location} · ${p.building}`;
+    }
+
+    /* PROJECTS ARCHIVE */
+    function matchesFilter(p, filter) {
+      const loc = p.location.toLocaleLowerCase('tr-TR');
+      const scope = p.scope.toLocaleLowerCase('tr-TR');
+      if (filter === 'all') return true;
+      if (filter === 'istanbul') return loc.includes('istanbul') || loc.includes('i̇stanbul');
+      if (filter === 'ankara-kocaeli') return loc.includes('ankara') || loc.includes('kocaeli');
+      if (filter === 'international') return loc.includes('dubai') || loc.includes('bucharest');
+      if (filter === 'design') return scope.includes('design') || scope.includes('build');
+      return true;
+    }
+
+    function renderProjects() {
+      const container = document.getElementById('projects-container');
+      if (!container) return;
+      const filtered = PROJECTS.filter((p) => matchesFilter(p, currentFilter));
+
+      if (currentProjectView === 'grid') {
+        container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6';
+        container.innerHTML = filtered.map((p) => `
+          <div onclick="openProjectDrawer('${p.slug}')" class="group cursor-pointer rounded-2xl overflow-hidden border border-hairline bg-white/45 hover:border-ink transition-all flex flex-col">
+            <div class="relative aspect-[4/3] overflow-hidden bg-[#1e1e1e] no-engrave">
+              <img src="${WIX_BASE + p.gallery[0]}" alt="${p.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-sm text-white font-mono text-[10px] tracking-[0.14em] uppercase">
+                ${photoLabel(p.gallery.length)}
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-medium engraved-heading">${p.title}</h3>
+                <div class="font-mono text-[10.5px] tracking-[0.12em] uppercase text-muted mt-1">${p.location} · ${p.building}</div>
+              </div>
+              <div class="pt-2 flex items-center justify-between text-xs font-mono text-muted">
+                <span>${p.scope}</span>
+                <span class="group-hover:text-ink transition-colors">→</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        container.className = 'divide-y divide-hairline border-y border-hairline';
+        container.innerHTML = filtered.map((p, i) => `
+          <div onclick="openProjectDrawer('${p.slug}')" class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/40 px-2 transition-colors cursor-pointer">
+            <div class="flex items-baseline gap-4 min-w-0">
+              <span class="font-mono text-[11px] text-muted tabular">${String(i + 1).padStart(2, '0')}</span>
+              <span class="text-lg font-light engraved-heading truncate">${p.title}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 sm:gap-8 font-mono text-[11px] text-muted">
+              <span>${p.location}</span>
+              <span class="hidden md:inline">${p.scope}</span>
+              <span>${photoLabel(p.gallery.length)}</span>
+              <span class="text-ink">→</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* DRAWER */
+    function openProjectDrawer(slug) {
+      const p = PROJECTS.find((x) => x.slug === slug);
+      if (!p) return;
+      currentProjectSlug = slug;
+      currentLightboxIndex = 0;
+      document.getElementById('drawer-title').textContent = p.title;
+      document.getElementById('drawer-scope').textContent = p.scope;
+      document.getElementById('drawer-location').textContent = p.location;
+      document.getElementById('drawer-building').textContent = p.building;
+      document.getElementById('drawer-count').textContent = photoLabel(p.gallery.length);
+      document.getElementById('drawer-img').src = WIX_BASE + p.gallery[0];
+
+      const thumbs = document.getElementById('drawer-thumbs');
+      thumbs.innerHTML = p.gallery.map((g, i) => `
+        <button type="button" onclick="selectDrawerThumb(${i})" class="shrink-0 w-16 h-12 rounded-md overflow-hidden border border-hairline hover:border-ink cursor-pointer">
+          <img src="${WIX_BASE + g}" alt="" class="w-full h-full object-cover" loading="lazy" />
+        </button>
+      `).join('');
+
+      document.getElementById('drawer-more-btn').onclick = () => {
+        closeDrawer();
+        openProjectDetail(p.slug, true);
+      };
+
+      document.getElementById('project-drawer-backdrop').classList.add('open');
+      document.getElementById('project-drawer').classList.add('open');
+    }
+
+    function selectDrawerThumb(idx) {
+      const p = PROJECTS.find((x) => x.slug === currentProjectSlug);
+      if (!p || !p.gallery[idx]) return;
+      currentLightboxIndex = idx;
+      document.getElementById('drawer-img').src = WIX_BASE + p.gallery[idx];
+    }
+
+    function openDrawerHeroLightbox() {
+      openLightbox(currentLightboxIndex || 0);
+    }
+
+    function closeDrawer() {
+      document.getElementById('project-drawer-backdrop').classList.remove('open');
+      document.getElementById('project-drawer').classList.remove('open');
+    }
+
+    /* FULL PROJECT DETAIL */
+    function openProjectDetail(slug, switchView = true) {
+      const idx = PROJECTS.findIndex((x) => x.slug === slug);
+      if (idx === -1) return;
+      const p = PROJECTS[idx];
+      currentProjectSlug = slug;
+
+      document.getElementById('pd-kicker').textContent = `${String(idx + 1).padStart(2, '0')} // ${p.location}`;
+      document.getElementById('pd-title').textContent = p.title;
+      document.getElementById('pd-client').textContent = p.title;
+      document.getElementById('pd-location').textContent = p.location;
+      document.getElementById('pd-building').textContent = p.building;
+      document.getElementById('pd-scope').textContent = p.scope;
+      document.getElementById('pd-photo-count').textContent = photoLabel(p.gallery.length);
+      document.getElementById('pd-hero-img').src = WIX_BASE + p.gallery[0];
+      document.getElementById('pd-summary').textContent = currentLang === 'tr'
+        ? `TIME Proje Yönetimi tarafından ${p.location} (${p.building}) lokasyonunda gerçekleştirilen ${p.title} projesi; ${p.scope} kapsamında kalite, zaman ve bütçe hedeflerine tam uyumla tamamlanmıştır.`
+        : `Delivered by TIME Proje Yönetimi at ${p.building} in ${p.location}, the ${p.title} project was executed under ${p.scope} scope with strict adherence to quality, schedule, and budget benchmarks.`;
+
+      document.getElementById('pd-gallery-grid').innerHTML = p.gallery.map((g, i) => `
+        <div onclick="openLightbox(${i})" class="rounded-xl overflow-hidden border border-hairline bg-[#1e1e1e] aspect-[4/3] cursor-pointer group relative no-engrave">
+          <img src="${WIX_BASE + g}" alt="${p.title} ${i + 1}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <div class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/60 text-white font-mono text-[10px] tabular">${String(i + 1).padStart(2, '0')}</div>
+        </div>
+      `).join('');
+
+      const prevP = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
+      const nextP = PROJECTS[(idx + 1) % PROJECTS.length];
+      const prevBtn = document.getElementById('pd-prev-btn');
+      const nextBtn = document.getElementById('pd-next-btn');
+      prevBtn.innerHTML = `<div class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted">← Previous</div><div class="text-sm font-medium mt-1">${prevP.title}</div>`;
+      nextBtn.innerHTML = `<div class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted">Next →</div><div class="text-sm font-medium mt-1">${nextP.title}</div>`;
+      prevBtn.onclick = () => openProjectDetail(prevP.slug, true);
+      nextBtn.onclick = () => openProjectDetail(nextP.slug, true);
+
+      if (switchView) navigateTo('project-detail');
+    }
+
+    /* LIGHTBOX */
+    function openLightbox(idx) {
+      const p = PROJECTS.find((x) => x.slug === currentProjectSlug);
+      if (!p) return;
+      currentLightboxIndex = Math.max(0, Math.min(p.gallery.length - 1, idx));
+      document.getElementById('lightbox').classList.add('open');
+      renderLightbox();
+    }
+
+    function renderLightbox() {
+      const p = PROJECTS.find((x) => x.slug === currentProjectSlug);
+      if (!p) return;
+      const lbImg = document.getElementById('lb-img');
+      const lbCounter = document.getElementById('lb-counter');
+      const lbThumbs = document.getElementById('lb-thumbs');
+      const prevBtn = document.getElementById('lb-prev-btn');
+      const nextBtn = document.getElementById('lb-next-btn');
+
+      if (lbImg) lbImg.src = WIX_MEDIA + p.gallery[currentLightboxIndex];
+      if (lbCounter) lbCounter.textContent = `${currentLightboxIndex + 1} / ${p.gallery.length}`;
+
+      const hasMultiple = p.gallery.length > 1;
+      if (prevBtn) prevBtn.style.display = hasMultiple ? 'flex' : 'none';
+      if (nextBtn) nextBtn.style.display = hasMultiple ? 'flex' : 'none';
+
+      if (lbThumbs) {
+        lbThumbs.innerHTML = hasMultiple
+          ? p.gallery.map((g, i) => `
+              <button type="button" onclick="openLightbox(${i})" class="shrink-0 w-14 h-10 rounded overflow-hidden border-2 ${i === currentLightboxIndex ? 'border-white' : 'border-transparent opacity-55 hover:opacity-90'} cursor-pointer">
+                <img src="${WIX_MEDIA + g}" alt="" class="w-full h-full object-cover" />
+              </button>
+            `).join('')
+          : '';
+      }
+    }
+
+    function stepLightbox(delta) {
+      const p = PROJECTS.find((x) => x.slug === currentProjectSlug);
+      if (!p || p.gallery.length <= 1) return;
+      currentLightboxIndex = (currentLightboxIndex + delta + p.gallery.length) % p.gallery.length;
+      renderLightbox();
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox');
+      if (lb) lb.classList.remove('open');
+    }
+
+    /* CLIENTS & DESK-IN */
+    function homeClientCellHTML(client) {
+      const fallbackUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(client.domain || 'time-ist.com')}&sz=128`;
+      return `
+        <div class="border-r border-b border-hairline bg-transparent hover:bg-white/55 transition-colors p-6 flex items-center justify-center h-28 sm:h-32 overflow-hidden group">
+          <img
+            src="${client.logo}"
+            alt="${client.name}"
+            loading="lazy"
+            class="max-h-20 sm:max-h-24 max-w-[150px] w-auto h-auto object-contain opacity-70 grayscale group-hover:opacity-100 group-hover:grayscale-0 transition-all duration-300"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';this.classList.add('max-h-9');}else{this.style.display='none';}"
+          />
+        </div>
+      `;
+    }
+
+    function clientCardHTML(client, idx) {
+      const num = String(idx + 1).padStart(2, '0');
+      const fallbackUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(client.domain || 'time-ist.com')}&sz=128`;
+      return `
+        <div class="relative rounded-2xl border border-hairline bg-white/70 hover:border-ink transition-all p-5 flex items-center justify-center h-24 sm:h-28 overflow-hidden group">
+          <span class="absolute top-2.5 left-3 font-mono text-[10px] tracking-[0.14em] text-muted/70 tabular">${num}</span>
+          <img
+            src="${client.logo}"
+            alt="Client ${num}"
+            loading="lazy"
+            class="max-h-24 sm:max-h-28 max-w-[190px] w-auto h-auto object-contain scale-105 group-hover:scale-110 transition-transform duration-300"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';this.classList.remove('scale-105');this.classList.add('max-h-10');}else{this.style.display='none';}"
+          />
+        </div>
+      `;
+    }
+
+    function deskinCardHTML(client) {
+      const iconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(client.domain)}&sz=128`;
+      return `
+        <div class="rounded-2xl border border-hairline bg-white/65 hover:border-ink transition-all p-5 flex flex-col items-center justify-center gap-3 text-center min-h-[116px]">
+          <img
+            src="${iconUrl}"
+            alt="${client.name}"
+            loading="lazy"
+            class="h-10 w-10 object-contain rounded"
+            onerror="this.style.display='none';"
+          />
+          <div class="font-mono text-[11px] tracking-[0.12em] uppercase text-ink/90">${client.name}</div>
+        </div>
+      `;
+    }
+
+    function renderClientsAndDeskIn() {
+      const homeGrid = document.getElementById('home-clients-grid');
+      if (homeGrid) {
+        homeGrid.innerHTML = CLIENTS.slice(0, 12).map((c) => homeClientCellHTML(c)).join('');
+      }
+
+      const fullGrid = document.getElementById('clients-full-grid');
+      if (fullGrid) {
+        fullGrid.innerHTML = CLIENTS.map((c, i) => clientCardHTML(c, i)).join('');
+      }
+
+      const tGrid = document.getElementById('clients-testimonials-grid');
+      if (tGrid) {
+        tGrid.innerHTML = TESTIMONIALS.map((t, i) => `
+          <div class="rounded-2xl border border-hairline bg-white/50 p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="font-mono text-[10px] tracking-[0.2em] text-muted tabular">${String(i + 1).padStart(2, '0')} / ${String(TESTIMONIALS.length).padStart(2, '0')}</div>
+              <p class="text-sm leading-relaxed text-ink/85">"${t.quote}"</p>
+            </div>
+            <div class="pt-4 recessed-t">
+              <div class="text-xs font-medium tracking-wide text-ink">${t.author}</div>
+              <div class="font-mono text-[10px] tracking-[0.12em] uppercase text-muted mt-0.5">${t.role}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const deskGrid = document.getElementById('deskin-clients-grid');
+      if (deskGrid) {
+        deskGrid.innerHTML = DESKIN_CLIENTS.map((c) => deskinCardHTML(c)).join('');
+      }
+    }
+
+    /* TESTIMONIAL SLIDER */
+    function renderTestimonial(idx) {
+      currentTestimonialIdx = (idx + TESTIMONIALS.length) % TESTIMONIALS.length;
+      const t = TESTIMONIALS[currentTestimonialIdx];
+      document.getElementById('testimonial-counter').textContent = `${String(currentTestimonialIdx + 1).padStart(2, '0')} / ${String(TESTIMONIALS.length).padStart(2, '0')}`;
+      document.getElementById('testimonial-quote').textContent = `"${t.quote}"`;
+      document.getElementById('testimonial-author').textContent = t.author;
+      document.getElementById('testimonial-role').textContent = t.role;
+      document.getElementById('testimonial-dots').innerHTML = TESTIMONIALS.map((_, i) => `
+        <button type="button" onclick="renderTestimonial(${i})" class="h-[2px] transition-all cursor-pointer ${i === currentTestimonialIdx ? 'bg-ink w-8' : 'bg-hairline hover:bg-muted w-4'}" aria-label="Testimonial ${i + 1}"></button>
+      `).join('');
+    }
+
+    /* INIT */
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+      // Route links
+      document.addEventListener('click', (e) => {
+        const routeBtn = e.target.closest('[data-route]');
+        if (routeBtn) {
+          navigateTo(routeBtn.getAttribute('data-route'));
+        }
+      });
+
+      // Menu button
+      document.getElementById('menu-btn').addEventListener('click', () => {
+        if (isMenuOpen) closeMenu();
+        else openMenu();
+      });
+
+      // Language toggle
+      document.getElementById('lang-toggle').addEventListener('click', () => {
+        currentLang = currentLang === 'en' ? 'tr' : 'en';
+        applyTranslations();
+      });
+
+      // Phase jump buttons (right edge)
+      document.querySelectorAll('[data-phase-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-phase-jump'));
+          lastInteractionAt = performance.now();
+          controlMode = 'scrub';
+          targetTimeline = idx + 0.01;
+          renderPhase(idx);
+          const track = document.getElementById('home-scroll-track');
+          if (!track) return;
+          const totalScrollable = Math.max(1, track.offsetHeight - (window.innerHeight - 68));
+          const targetTop = track.offsetTop + (idx / 4) * totalScrollable + 20;
+          window.scrollTo({ top: targetTop, behavior: 'smooth' });
+        });
+      });
+
+      // Interactive 4-stage Delivery Protocol selector on Home
+      document.querySelectorAll('.method-step').forEach((step) => {
+        step.addEventListener('click', () => {
+          document.querySelectorAll('.method-step').forEach((s) => {
+            s.classList.remove('border-ink');
+            s.classList.add('border-transparent');
+            const numEl = s.querySelector('.tabular');
+            if (numEl) numEl.classList.remove('text-ink', 'font-medium');
+          });
+          step.classList.remove('border-transparent');
+          step.classList.add('border-ink');
+          const activeNum = step.querySelector('.tabular');
+          if (activeNum) activeNum.classList.add('text-ink', 'font-medium');
+        });
+      });
+
+      // Project filters
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'filter-btn px-4 py-2 rounded-full border border-ink bg-ink text-stone-bg font-mono text-[11px] tracking-[0.15em] uppercase cursor-pointer'
+              : 'filter-btn px-4 py-2 rounded-full border border-hairline text-muted hover:text-ink font-mono text-[11px] tracking-[0.15em] uppercase cursor-pointer';
+          });
+          renderProjects();
+        });
+      });
+
+      // Grid / Index toggle
+      document.getElementById('view-grid-btn').addEventListener('click', () => {
+        currentProjectView = 'grid';
+        document.getElementById('view-grid-btn').className = 'px-3.5 py-2 rounded-lg border border-ink bg-ink text-stone-bg font-mono text-[11px] tracking-[0.16em] uppercase cursor-pointer';
+        document.getElementById('view-list-btn').className = 'px-3.5 py-2 rounded-lg border border-hairline text-muted hover:text-ink font-mono text-[11px] tracking-[0.16em] uppercase cursor-pointer';
+        renderProjects();
+      });
+      document.getElementById('view-list-btn').addEventListener('click', () => {
+        currentProjectView = 'list';
+        document.getElementById('view-list-btn').className = 'px-3.5 py-2 rounded-lg border border-ink bg-ink text-stone-bg font-mono text-[11px] tracking-[0.16em] uppercase cursor-pointer';
+        document.getElementById('view-grid-btn').className = 'px-3.5 py-2 rounded-lg border border-hairline text-muted hover:text-ink font-mono text-[11px] tracking-[0.16em] uppercase cursor-pointer';
+        renderProjects();
+      });
+
+      // Testimonials
+      document.getElementById('test-prev').addEventListener('click', () => renderTestimonial(currentTestimonialIdx - 1));
+      document.getElementById('test-next').addEventListener('click', () => renderTestimonial(currentTestimonialIdx + 1));
+
+      // Contact forms
+      document.querySelectorAll('.contact-form').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fb = form.querySelector('.form-feedback');
+          if (fb) fb.classList.remove('hidden');
+          form.reset();
+        });
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (document.getElementById('lightbox').classList.contains('open')) closeLightbox();
+          else if (isMenuOpen) closeMenu();
+          else closeDrawer();
+        }
+        if (document.getElementById('lightbox').classList.contains('open')) {
+          if (e.key === 'ArrowRight') stepLightbox(1);
+          if (e.key === 'ArrowLeft') stepLightbox(-1);
+        }
+      });
+
+      window.addEventListener('scroll', () => handleHomeScroll(false), { passive: true });
+
+      // Boot
+      renderHomeSelectedProjects();
+      renderProjects();
+      renderWhatWeDoScopes();
+      renderClientsAndDeskIn();
+      renderTestimonial(0);
+      initBlueprintCanvas();
+      initClock();
+      initClockVideoEngine();
+      renderPhase(0);
+      handleHomeScroll(true);
+    });
+  </script>
+</body>
+</html>
